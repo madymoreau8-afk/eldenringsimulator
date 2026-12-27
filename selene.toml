@@ -1,0 +1,7 @@
+std = "roblox"
+[lints]
+mixed_table = "allow"
+multiple_statements = "allow"
+shadowing = "allow"
+if_same_then_else = "allow"
+roblox_manual_fromscale_or_fromoffset = "allow"

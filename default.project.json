@@ -3,13 +3,19 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" }
+      "Shared": {
+        "$path": "src/shared"
+      }
     },
     "ReplicatedFirst": {
-      "Boot": { "$path": "src/first" }
+      "Boot": {
+        "$path": "src/first"
+      }
     },
     "ServerScriptService": {
-      "Server": { "$path": "src/server" }
+      "Server": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "$properties": {
@@ -17,14 +23,29 @@
         "CharacterUseJumpPower": false,
         "CharacterMaxSlopeAngle": 60,
         "EnableMouseLockOption": false,
-        "LoadCharacterAppearance": false
+        "LoadCharacterAppearance": false,
+        "DevComputerMovementMode": "Scriptable",
+        "DevTouchMovementMode": "Scriptable"
       },
       "StarterPlayerScripts": {
-        "Client": { "$path": "src/client" }
+        "Client": {
+          "$path": "src/client"
+        },
+        "PlayerScriptsLoader": {
+          "$path": "src/stubs/Empty.client.luau"
+        },
+        "RbxCharacterSounds": {
+          "$path": "src/stubs/Empty.client.luau"
+        },
+        "PlayerModule": {
+          "$path": "src/stubs/PlayerModule.luau"
+        }
       }
     },
     "Players": {
-      "$properties": { "CharacterAutoLoads": false }
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
     },
     "Workspace": {
       "$properties": {
@@ -37,7 +58,11 @@
       },
       "Terrain": {
         "$properties": {
-          "WaterColor": [0.12, 0.33, 0.38],
+          "WaterColor": [
+            0.12,
+            0.33,
+            0.38
+          ],
           "WaterReflectance": 0.6,
           "WaterTransparency": 0.35,
           "WaterWaveSize": 0.12,
@@ -47,8 +72,16 @@
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [0.27, 0.27, 0.36],
-        "OutdoorAmbient": [0.42, 0.42, 0.52],
+        "Ambient": [
+          0.27,
+          0.27,
+          0.36
+        ],
+        "OutdoorAmbient": [
+          0.42,
+          0.42,
+          0.52
+        ],
         "Brightness": 2.4,
         "ClockTime": 17.2,
         "GeographicLatitude": 38,
@@ -58,7 +91,15 @@
       }
     },
     "SoundService": {
-      "$properties": { "RespectFilteringEnabled": true }
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ShowDevelopmentGui": true,
+        "ScreenOrientation": "LandscapeSensor"
+      }
     }
   }
 }

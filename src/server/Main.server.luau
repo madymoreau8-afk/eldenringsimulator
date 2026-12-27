@@ -71,6 +71,11 @@ local function welcome(s: Session)
 			Net.to(s.plr, "bossstart", e.boss, e.id)
 		end
 	end
+	for _, e in Enemies.list do
+		if e.boss and e.state ~= "idle" and not e.dead then
+			Net.to(s.plr, "bossstart", e.boss, e.id)
+		end
+	end
 	if not s.canSave then
 		Net.to(s.plr, "toast", { "Sauvegarde inactive : publie la place et autorise l'accès API", "Saving is off: publish the place and allow API access" })
 	end

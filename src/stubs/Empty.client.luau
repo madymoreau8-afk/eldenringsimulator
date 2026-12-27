@@ -1,0 +1,1 @@
+-- Remplace volontairement le script Roblox du même nom : Glasmorne a sa propre caméra, ses contrôles et ses sons.

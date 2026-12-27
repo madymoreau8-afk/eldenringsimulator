@@ -5,7 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local rtask = require("@lune/task")
 
-local Engine = { now = 0, warnings = {}, errors = {}, sounds = 0, bulk = 0 }
+local Engine = { now = 0, warnings = {}, errors = {}, sounds = 0, bulk = 0, seen = {} }
 local Instance = roblox.Instance
 
 -- Signaux --------------------------------------------------------------
@@ -24,6 +24,13 @@ function Signal:Connect(fn)
 		end
 	end
 	table.insert(self.list, c)
+	local q = self.queue
+	if q then
+		self.queue = nil
+		for _, a in q do
+			Engine.spawn(fn, table.unpack(a, 1, a.n))
+		end
+	end
 	return c
 end
 function Signal:Once(fn)
@@ -56,8 +63,13 @@ function Engine.resume(co, ...)
 	local ok, err = coroutine.resume(co, ...)
 	if not ok then
 		local msg = tostring(err) .. "\n" .. debug.traceback(co)
-		table.insert(Engine.errors, msg)
-		print("[ERREUR]", msg)
+		-- une même erreur à chaque image ne doit pas noyer les autres
+		local seen = Engine.seen
+		seen[msg] = (seen[msg] or 0) + 1
+		if seen[msg] == 1 then
+			table.insert(Engine.errors, msg)
+			print("[ERREUR]", msg)
+		end
 	end
 end
 function Engine.spawn(fn, ...)
@@ -125,7 +137,7 @@ for _, s in {
 	{ "GuiButton", "Activated" }, { "GuiButton", "MouseButton1Click" }, { "GuiButton", "MouseButton1Down" }, { "GuiButton", "MouseButton1Up" },
 	{ "GuiObject", "MouseEnter" }, { "GuiObject", "MouseLeave" }, { "GuiObject", "InputBegan" }, { "GuiObject", "InputEnded" }, { "GuiObject", "InputChanged" }, { "GuiObject", "SelectionGained" },
 	{ "Instance", "ChildAdded" }, { "Instance", "ChildRemoved" }, { "Instance", "DescendantAdded" }, { "Instance", "Destroying" }, { "Instance", "AncestryChanged" },
-	{ "Sound", "Ended" },
+	{ "Sound", "Ended" }, { "UserInputService", "WindowFocusReleased" }, { "UserInputService", "WindowFocused" }, { "UserInputService", "TouchStarted" }, { "UserInputService", "TouchMoved" }, { "UserInputService", "TouchEnded" }, { "GuiObject", "SelectionLost" },
 } do
 	sig(s[1], s[2])
 end
@@ -341,7 +353,13 @@ local function remote(class)
 	end)
 	roblox.implementMethod(class, "FireClient", function(self, plr, ...)
 		if plr == players[1] then
-			self.OnClientEvent:Fire(...)
+			local s = self.OnClientEvent
+			if #s.list == 0 and class == "RemoteEvent" then
+				s.queue = s.queue or {}
+				table.insert(s.queue, table.pack(...))
+			else
+				s:Fire(...)
+			end
 		end
 	end)
 	roblox.implementMethod(class, "FireAllClients", function(self, ...)
@@ -430,11 +448,11 @@ end)
 roblox.implementMethod("UserInputService", "GetMouseLocation", function()
 	return roblox.Vector2.zero
 end)
-for _, p in { "TouchEnabled", "GamepadEnabled", "KeyboardEnabled", "MouseEnabled" } do
-	roblox.implementProperty("UserInputService", p, function()
-		return p == "KeyboardEnabled" or p == "MouseEnabled" or (p == "TouchEnabled" and Engine.touch == true)
-	end, function() end)
+function Engine.devices(touch)
+	local u = game:GetService("UserInputService")
+	u.TouchEnabled, u.GamepadEnabled, u.KeyboardEnabled, u.MouseEnabled = touch, false, not touch, not touch
 end
+Engine.devices(false)
 roblox.implementProperty("UserInputService", "MouseBehavior", function()
 	return Engine.mb or roblox.Enum.MouseBehavior.Default
 end, function(_, v)
@@ -457,9 +475,7 @@ end)
 roblox.implementProperty("GuiService", "SelectedObject", function()
 	return nil
 end, function() end)
-roblox.implementProperty("LocalizationService", "RobloxLocaleId", function()
-	return Engine.locale or "fr-fr"
-end, function() end)
+game:GetService("LocalizationService").RobloxLocaleId = "fr-fr"
 roblox.implementMethod("Workspace", "BulkMoveTo", function(_, parts, cfs)
 	Engine.bulk += 1
 	assert(#parts == #cfs, "BulkMoveTo : tailles différentes")
@@ -478,13 +494,16 @@ roblox.implementMethod("Workspace", "Raycast", function(_, from, dir)
 	end
 	return nil
 end)
+roblox.implementMethod("Workspace", "Spherecast", function(_, from, _, dir)
+	if Engine.raycast then
+		return Engine.raycast(from, dir)
+	end
+	return nil
+end)
 roblox.implementMethod("Camera", "WorldToViewportPoint", function(self, p)
 	local l = self.CFrame:PointToObjectSpace(p)
 	return roblox.Vector3.new(640 + l.X * 10, 360 - l.Y * 10, -l.Z), l.Z < 0
 end)
-roblox.implementProperty("Camera", "ViewportSize", function()
-	return Engine.viewport or roblox.Vector2.new(1920, 1080)
-end, function() end)
 Engine.voxels = 0
 roblox.implementMethod("Terrain", "WriteVoxelChannels", function(_, region, _, ch)
 	local s = region.Size / 4
@@ -510,6 +529,7 @@ roblox.implementProperty("Workspace", "Terrain", function(self)
 end, function() end)
 local cam = Instance.new("Camera")
 cam.Parent = workspace
+cam.ViewportSize = roblox.Vector2.new(1920, 1080)
 roblox.implementProperty("Workspace", "CurrentCamera", function()
 	return cam
 end, function() end)
@@ -633,6 +653,9 @@ function Engine.join(id)
 		i.Parent = p
 	end
 	table.insert(players, p)
+	if #players == 1 then
+		Players.LocalPlayer = p
+	end
 	Players.PlayerAdded:Fire(p)
 	return p
 end
