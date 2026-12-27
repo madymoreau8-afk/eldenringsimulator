@@ -15,12 +15,14 @@ local Enemies = require(Shared.Defs.Enemies)
 local Layout = require(Shared.World.Layout)
 local Formula = require(Shared.Combat.Formula)
 local Kit = require(script.Parent.Kit)
+local Icon = require(script.Parent.Icon)
 local Map = require(script.Parent.Map)
 local Hud = require(script.Parent.Hud)
 local State = require(script.Parent.Parent.Core.State)
 local Controllers = script.Parent.Parent.Controllers
 local Audio = require(Controllers.Audio)
 local Player = require(Controllers.Player)
+local Input = require(Controllers.Input)
 
 local M = {}
 local new, c, t = Kit.new, Kit.c, Loc.t
@@ -33,7 +35,7 @@ local tick: ((number) -> ())?
 local current: { page: string, arg: any } = { page = "", arg = nil }
 local W, HH = 1080, 620
 local AFF: any = { { "Force", "Str" }, { "Dextérité", "Dex" }, { "Arcane", "Arc" } }
-local STAT_ICON: any = { vig = "♥", spr = "✦", endu = "➶", str = "⚒", dex = "⚔", arc = "♪" }
+local STAT_ICON: any = { vig = "heart", spr = "breath", endu = "wing", str = "hammer", dex = "sword", arc = "note" }
 
 local pages: { [string]: (Frame, any) -> () } = {}
 local TABS: any = {
@@ -136,7 +138,7 @@ function M.toggle(id: string)
 	if State.menu then
 		M.close()
 	else
-		M.open(id, "GLASMORNE", TABS)
+		M.open(id, "Glasmorne", TABS)
 	end
 end
 function M.shrine(name: string)
@@ -181,7 +183,7 @@ local function weaponCard(d: Frame, id: string)
 	label(d, 24, 270, 150, 24, t({ "Puissance", "Power" }), 16, c.dim)
 	label(d, 24, 288, 150, 40, tostring(atk), 36, if atk > cur then c.teal elseif atk < cur then c.bad else c.text, Kit.TITLE)
 	if atk ~= cur then
-		label(d, 100, 300, 100, 24, (if atk > cur then "▲ " else "▼ ") .. math.abs(atk - cur), 18, if atk > cur then c.teal else c.bad)
+		label(d, 100, 300, 100, 24, (if atk > cur then "+" else "-") .. math.abs(atk - cur), 18, if atk > cur then c.teal else c.bad)
 	end
 	label(d, 190, 270, 120, 24, t({ "Posture", "Stance" }), 16, c.dim)
 	label(d, 190, 288, 120, 40, tostring(w.stance), 36, nil, Kit.TITLE)
@@ -196,7 +198,8 @@ local function weaponCard(d: Frame, id: string)
 	end
 	label(d, 24, 334, 420, 22, a, 17, c.bronze)
 	local s = Skills[w.skill]
-	label(d, 24, 358, 420, 40, s.icon .. "  " .. t(s.name) .. " — " .. t(s.desc), 16, c.teal)
+	Icon.new(s.icon, 22, c.teal, { Position = UD(24, 358), Parent = d })
+	label(d, 54, 360, 420, 40, t(s.name) .. " — " .. t(s.desc), 16, c.teal)
 	if w.status then
 		local st = Formula.status[w.status.kind :: any]
 		label(d, 24, 398, 420, 20, t(st.name) .. " +" .. w.status.amt, 16, st.color)
@@ -236,7 +239,7 @@ pages.bag = function(b)
 		local n = label(cell, 18, 10, 154, 44, t(it.name), 18)
 		n.TextYAlignment = Enum.TextYAlignment.Top
 		local up = if bagTab == "weapon" then p.weapons[id] else 0
-		label(cell, 18, 58, 154, 20, if eq then "● " .. t({ "équipé", "equipped" }) .. (if up > 0 then "  +" .. up else "") else (if up > 0 then "+" .. up else ""), 14, if eq then c.teal else c.bronze)
+		label(cell, 18, 58, 154, 20, if eq then t({ "équipé", "equipped" }) .. (if up > 0 then "  +" .. up else "") else (if up > 0 then "+" .. up else ""), 14, if eq then c.teal else c.bronze)
 	end
 	-- détail
 	local d = panel(b, 580, 0, 500, 516)
@@ -255,7 +258,7 @@ pages.bag = function(b)
 		local pv = new("Frame", { Position = UD(60, 74), Size = UD(380, 320), BackgroundTransparency = 1, Parent = d })
 		Kit.preview(pv, "armor", id, p.weapon)
 	else
-		label(d, 24, 110, 450, 200, if it.icon then it.icon else "◆", 120, col, Kit.TITLE)
+		Icon.new(it.icon or "charm", 170, col, { Position = UD(165, 100), Parent = d })
 		if it.fp then
 			label(d, 24, 300, 400, 24, t({ "Souffle : ", "Breath: " }) .. it.fp, 18, c.fp)
 		end
@@ -278,7 +281,7 @@ pages.stats = function(b)
 	label(l, 24, 18, 350, 40, t({ "Niveau ", "Level " }) .. Formula.level(p.stats), 36, c.teal, Kit.TITLE)
 	for i, id in Formula.stats do
 		local y = 72 + (i - 1) * 44
-		label(l, 24, y, 30, 24, STAT_ICON[id :: any], 20, c.bronze)
+		Icon.new(STAT_ICON[id :: any], 24, c.bronze, { Position = UD(24, y - 2), Parent = l })
 		label(l, 58, y, 200, 24, t(Formula.statInfo[id :: any].name), 20)
 		label(l, 300, y - 4, 76, 30, tostring(p.stats[id]), 28, nil, Kit.TITLE, true)
 	end
@@ -307,7 +310,7 @@ pages.stats = function(b)
 	label(r, 24, 304, 320, 30, t({ "Matériaux", "Materials" }), 26, c.bronze, Kit.TITLE)
 	for i, id in { "eclat", "lingot", "coeurB", "larme" } do
 		local it = Items.mats[id]
-		label(r, 24, 342 + (i - 1) * 32, 240, 24, "◆  " .. t(it.name), 18, Items.rarity[it.rarity].color)
+		label(r, 24, 342 + (i - 1) * 32, 240, 24, t(it.name), 18, Items.rarity[it.rarity].color)
 		label(r, 230, 342 + (i - 1) * 32, 114, 24, tostring(p.mats[id]), 20, nil, nil, true)
 	end
 end
@@ -315,7 +318,10 @@ end
 pages.map = function(b)
 	local f = new("Frame", { Position = UD((W - 516) / 2, 0), Size = UD(516, 516), BackgroundTransparency = 1, Parent = b })
 	tick = Map.build(f, 516, nil)
-	label(b, 0, 10, 260, 200, t({ "◆  carillon éveillé\n◇  carillon endormi\n☠  gardien\n⚔  épreuve\n◈  Échos perdus", "◆  awakened chime\n◇  dormant chime\n☠  guardian\n⚔  trial\n◈  lost Echoes" }), 18, c.dim)
+for i, x: any in { { "chime", c.teal, { "carillon éveillé", "awakened chime" } }, { "chime", c.dim, { "carillon endormi", "dormant chime" } }, { "skull", c.coral, { "gardien", "guardian" } }, { "swords", c.bronze, { "épreuve", "trial" } }, { "echo", c.coral, { "Échos perdus", "lost Echoes" } } } do
+		Icon.new(x[1], 24, x[2], { Position = UD(0, (i - 1) * 34), Parent = b })
+		label(b, 36, 3 + (i - 1) * 34, 220, 24, t(x[3]), 18, c.dim)
+	end
 	label(b, 0, 180, 250, 80, t({ "Le voyage rapide se fait depuis un carillon.", "Fast travel is done from any chime." }), 17, c.bronze)
 end
 
@@ -396,13 +402,22 @@ pages.settings = function(b)
 	local r = panel(b, 540, 0, 540, 516)
 	label(r, 24, 18, 480, 36, t({ "Commandes", "Controls" }), 30, c.bronze, Kit.TITLE)
 	local keys: any = {
-		{ "Clic / R1", { "Attaque légère", "Light attack" } }, { "F / R2", { "Attaque lourde (maintenir : charger)", "Heavy attack (hold: charge)" } }, { "Clic D / L1", { "Garde · parade au bon moment", "Guard · parry with timing" } },
-		{ "Espace / B", { "Esquive", "Dodge" } }, { "V / A", { "Saut", "Jump" } }, { "Maj / L3", { "Course", "Sprint" } }, { "Q / L2", { "Compétence d'arme", "Weapon skill" } }, { "C / ▲", { "Chant (X : changer)", "Chant (X: switch)" } },
-		{ "R / X", { "Fiole", "Flask" } }, { "Tab / R3", { "Verrouiller", "Lock on" } }, { "G / ▼", { "Appeler Brume", "Call Brume" } }, { "Z / L1+R1", { "Le Glas (Résonance III)", "The Toll (Resonance III)" } }, { "T / ▶", { "Arme secondaire", "Secondary weapon" } },
+		{ "light", { "Attaque légère", "Light attack" } }, { "heavy", { "Attaque lourde (maintenir : charger)", "Heavy attack (hold: charge)" } }, { "guard", { "Garde · parade au bon moment", "Guard · parry with timing" } },
+		{ "dodge", { "Esquive", "Dodge" } }, { "jump", { "Saut", "Jump" } }, { "sprint", { "Course", "Sprint" } }, { "skill", { "Compétence d'arme", "Weapon skill" } }, { "chant", { "Chant", "Chant" } }, { "swapChant", { "Changer de chant", "Switch chant" } },
+		{ "drink", { "Fiole", "Flask" } }, { "lock", { "Verrouiller", "Lock on" } }, { "mount", { "Appeler Brume", "Call Brume" } }, { "toll", { "Le Glas (Résonance III)", "The Toll (Resonance III)" } }, { "swapWeapon", { "Arme secondaire", "Secondary weapon" } },
 	}
+	local ICON = { light = "sword", heavy = "hammer", guard = "shield", dodge = "dodge", jump = "jump", skill = "dash", chant = "note", drink = "flask", lock = "lock", mount = "hoof", toll = "chime" }
 	for i, k in keys do
-		label(r, 24, 60 + (i - 1) * 34, 140, 24, k[1] :: string, 17, c.teal)
-		label(r, 170, 60 + (i - 1) * 34, 350, 24, t(k[2]), 18)
+		local y = 58 + (i - 1) * 32
+		if State.touch then
+			local n = ICON[k[1]]
+			if n then
+				Icon.new(n, 22, c.teal, { Position = UD(24, y), Parent = r })
+			end
+		else
+			label(r, 24, y, 140, 24, Input.label(k[1]), 17, c.teal)
+		end
+		label(r, 170, y, 350, 24, t(k[2]), 18)
 	end
 end
 
@@ -424,7 +439,7 @@ pages.travel = function(b)
 	Kit.list(8).Parent = s
 	for i, sh in Layout.shrines do
 		if State.prof.shrines[sh.id] then
-			local btn = Kit.button({ LayoutOrder = i, Size = UD(530, 44), Text = "◆   " .. t(sh.name), TextXAlignment = Enum.TextXAlignment.Left, Parent = s }, function()
+			local btn = Kit.button({ LayoutOrder = i, Size = UD(530, 44), Text = t(sh.name), TextXAlignment = Enum.TextXAlignment.Left, Parent = s }, function()
 				go(sh.id)
 			end, c.teal)
 			Kit.pad(16, 0).Parent = btn
@@ -437,12 +452,13 @@ pages.level = function(b)
 	local lv = Formula.level(p.stats)
 	local cost = Formula.levelCost(lv)
 	local l = panel(b, 0, 0, 640, 516)
+	label(l, 300, 8, 316, 20, t({ "Prochain niveau", "Next level" }), 14, c.dim, nil, true)
 	label(l, 24, 16, 300, 40, t({ "Niveau ", "Level " }) .. lv, 36, c.teal, Kit.TITLE)
-	label(l, 300, 26, 316, 28, "◈ " .. Kit.num(cost), 26, if p.echoes >= cost then c.text else c.bad, Kit.TITLE, true)
+	label(l, 300, 26, 316, 28, Kit.num(cost), 26, if p.echoes >= cost then c.text else c.bad, Kit.TITLE, true)
 	for i, id in Formula.stats do
 		local y = 76 + (i - 1) * 70
 		local info = Formula.statInfo[id :: any]
-		label(l, 24, y + 4, 40, 40, STAT_ICON[id :: any], 28, c.bronze)
+		Icon.new(STAT_ICON[id :: any], 34, c.bronze, { Position = UD(24, y + 6), Parent = l })
 		label(l, 70, y, 240, 26, t(info.name), 22)
 		label(l, 70, y + 27, 300, 20, t(info.desc), 15, c.dim)
 		label(l, 360, y + 2, 70, 40, tostring(p.stats[id]), 32, nil, Kit.TITLE, true)
@@ -533,7 +549,7 @@ pages.forge = function(b)
 	local a0, a1 = Formula.attack(p, id, lv), Formula.attack(p, id, lv + 1)
 	label(d, 24, 286, 450, 40, ("%s   %d → %d"):format(t({ "Puissance", "Power" }), a0, a1), 28, c.teal, Kit.TITLE)
 	label(d, 24, 336, 450, 28, ("%s   %d / %d"):format(t(Items.mats[mat].name), p.mats[mat], n), 20, if p.mats[mat] >= n then c.text else c.bad)
-	label(d, 24, 366, 450, 28, ("◈   %s / %s"):format(Kit.num(p.echoes), Kit.num(echo)), 20, if p.echoes >= echo then c.text else c.bad)
+	label(d, 24, 366, 450, 28, ("%s   %s / %s"):format(t({ "Échos", "Echoes" }), Kit.num(p.echoes), Kit.num(echo)), 20, if p.echoes >= echo then c.text else c.bad)
 	Kit.enable(Kit.button({ Position = UD(24, 440), Size = UD(452, 56), Text = t({ "Faire chanter la lame", "Make the blade sing" }), TextSize = 22, TextColor3 = c.bronze, Parent = d }, function()
 		Net.fire("upgrade", id)
 	end, c.bronze), p.mats[mat] >= n and p.echoes >= echo)
@@ -553,7 +569,7 @@ pages.shop = function(b)
 		label(btn, 16, 12, 310, 28, name, 22, col, Kit.TITLE)
 		local desc = if it.kind == "charm" then Items.charms[it.id].desc elseif it.kind == "chant" then Skills[it.id].desc elseif it.kind == "armor" then Items.armors[it.id].desc elseif it.kind == "weapon" then Skills[Weapons[it.id].skill].name else { "Matériau de forge", "Forging material" }
 		label(btn, 16, 40, 310, 22, t(desc), 14, c.dim)
-		label(btn, 16, 66, 310, 22, if owned then t({ "Déjà acquis", "Already owned" }) else "◈ " .. Kit.num(it.cost), 18, if owned then c.dim elseif p.echoes >= it.cost then c.text else c.bad)
+		label(btn, 16, 66, 310, 22, if owned then t({ "Déjà acquis", "Already owned" }) else Kit.num(it.cost) .. t({ " Échos", " Echoes" }), 18, if owned then c.dim elseif p.echoes >= it.cost then c.text else c.bad)
 		Kit.enable(btn, not owned and p.echoes >= it.cost)
 	end
 end
@@ -578,7 +594,8 @@ function M.init()
 	titleL = new("TextLabel", { Position = UD(0, 0), Size = UD(W - 60, 44), Font = Kit.TITLE, TextSize = 34, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = holder }, { Kit.ink() })
 	new("Frame", { Position = UD(0, 88), Size = UD(W, 1), BackgroundColor3 = c.bronze, Parent = holder }, { Kit.fade(0, 0, 0.2, 1, 1) })
 	tabsF = new("Frame", { Position = UD(0, 46), Size = UD(W, 42), BackgroundTransparency = 1, Parent = holder }, { Kit.list(10, true) })
-	Kit.button({ Position = UD(W - 44, 0), Size = UD(44, 44), Text = "✕", Parent = holder }, M.close, c.coral)
+	local x = Kit.button({ Position = UD(W - 44, 0), Size = UD(44, 44), Text = "", Parent = holder }, M.close, c.coral)
+	Icon.new("cross", 24, c.text, { Position = UD(10, 10), Parent = x })
 	State.on("press", function(a)
 		if a == "bag" then
 			M.toggle("bag")

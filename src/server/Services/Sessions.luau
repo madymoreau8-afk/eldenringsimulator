@@ -94,6 +94,7 @@ end
 function Sessions.buildCharacter(s: Session, cf: CFrame): Model
 	local m = Instance.new("Model")
 	m.Name = s.plr.Name
+	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	local root = box("HumanoidRootPart", Vector3.new(2, 2, 1.4), true, m)
 	local torso = box("UpperTorso", Vector3.new(1.8, 2.2, 1.4), true, m)
 	local head = box("Head", Vector3.new(1, 1, 1), false, m)
@@ -122,6 +123,8 @@ function Sessions.buildCharacter(s: Session, cf: CFrame): Model
 	h.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	h.Parent = m
 	m.PrimaryPart = root
+	-- ancré tant que le terrain n'est pas arrivé chez le joueur : sinon il traverserait le sol
+	root.Anchored = not s.ready
 	m:SetAttribute("Owner", s.id)
 	m.Parent = workspace
 	s.model, s.root = m, root

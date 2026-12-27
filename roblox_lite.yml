@@ -1,0 +1,68 @@
+---
+base: luau
+name: roblox_lite
+globals:
+  game:
+    any: true
+  workspace:
+    any: true
+  script:
+    any: true
+  Instance:
+    any: true
+  Enum:
+    any: true
+  Vector3:
+    any: true
+  Vector2:
+    any: true
+  CFrame:
+    any: true
+  Color3:
+    any: true
+  UDim2:
+    any: true
+  UDim:
+    any: true
+  ColorSequence:
+    any: true
+  ColorSequenceKeypoint:
+    any: true
+  NumberSequence:
+    any: true
+  NumberSequenceKeypoint:
+    any: true
+  NumberRange:
+    any: true
+  Rect:
+    any: true
+  Region3:
+    any: true
+  PhysicalProperties:
+    any: true
+  Font:
+    any: true
+  Ray:
+    any: true
+  BrickColor:
+    any: true
+  TweenInfo:
+    any: true
+  RaycastParams:
+    any: true
+  OverlapParams:
+    any: true
+  task:
+    any: true
+  warn:
+    any: true
+  time:
+    any: true
+  tick:
+    any: true
+  Random:
+    any: true
+  typeof:
+    any: true
+  settings:
+    any: true

@@ -114,7 +114,10 @@ Net.on("init", function(prof)
 			}
 			for i, tip in tips do
 				task.delay(4 + (i - 1) * 6, function()
-					Hud.toast(Loc.t(tip[1]) .. "   [" .. Input.label(tip[2] :: string) .. "]")
+					if State.menu then
+						return
+					end
+					Hud.toast(Loc.t(tip[1]) .. "   " .. Input.tag(tip[2] :: string))
 				end)
 			end
 		end

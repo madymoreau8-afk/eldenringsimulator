@@ -430,6 +430,9 @@ Engine.keys = {}
 roblox.implementMethod("UserInputService", "IsKeyDown", function(_, k)
 	return Engine.keys[k] == true
 end)
+roblox.implementMethod("UserInputService", "GetStringForKeyCode", function(_, k)
+	return k.Name
+end)
 roblox.implementMethod("UserInputService", "IsGamepadButtonDown", function()
 	return false
 end)
@@ -534,6 +537,20 @@ roblox.implementProperty("Workspace", "CurrentCamera", function()
 	return cam
 end, function() end)
 
+local function strictSeq(lib, kp, name)
+	return setmetatable({ new = function(a, b)
+		if type(a) == "table" and b == nil then
+			assert(#a >= 2 and #a <= 20, name .. " : 2 à 20 points")
+			assert(a[1].Time == 0 and math.abs(a[#a].Time - 1) < 1e-4, name .. " : doit aller de 0 à 1")
+			for i = 2, #a do
+				assert(a[i].Time >= a[i - 1].Time, name .. " : temps décroissant")
+			end
+		end
+		return if b ~= nil then lib.new(a, b) else lib.new(a)
+	end }, { __index = lib })
+end
+local NumSeq, ColSeq = strictSeq(roblox.NumberSequence, nil, "NumberSequence"), strictSeq(roblox.ColorSequence, nil, "ColorSequence")
+
 -- Environnements isolés serveur / client ------------------------------------
 function Engine.context(name)
 	local cache = {}
@@ -549,7 +566,7 @@ function Engine.context(name)
 		env = setmetatable({
 			game = game, workspace = workspace, script = inst, Instance = Instance, Enum = roblox.Enum, Random = Random,
 			Vector3 = roblox.Vector3, Vector2 = roblox.Vector2, CFrame = roblox.CFrame, Color3 = roblox.Color3, UDim2 = roblox.UDim2, UDim = roblox.UDim,
-			ColorSequence = roblox.ColorSequence, ColorSequenceKeypoint = roblox.ColorSequenceKeypoint, NumberSequence = roblox.NumberSequence, NumberSequenceKeypoint = roblox.NumberSequenceKeypoint,
+			ColorSequence = ColSeq, ColorSequenceKeypoint = roblox.ColorSequenceKeypoint, NumberSequence = NumSeq, NumberSequenceKeypoint = roblox.NumberSequenceKeypoint,
 			NumberRange = roblox.NumberRange, Rect = roblox.Rect, Region3 = roblox.Region3, PhysicalProperties = roblox.PhysicalProperties, Font = roblox.Font, Ray = roblox.Ray, BrickColor = roblox.BrickColor,
 			TweenInfo = { new = function(t, s, d, r, rev, del)
 				return { Time = t or 1, EasingStyle = s, EasingDirection = d, RepeatCount = r or 0, Reverses = rev, DelayTime = del or 0 }

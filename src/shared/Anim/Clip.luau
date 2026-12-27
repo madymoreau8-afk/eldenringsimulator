@@ -66,7 +66,7 @@ function Clip.compile(name: string, skel: Skeleton.Skeleton, dur: number, keys: 
 					bySlot[slot] = new
 					table.insert(tracks, new)
 				end
-				assert(tr)
+				assert(tr, "piste absente")
 				table.insert(tr.t, t)
 				table.insert(tr.v, if isOff then v[c] or 0 else rad(v[c] or 0))
 				table.insert(tr.e, e)

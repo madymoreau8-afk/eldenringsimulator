@@ -22,7 +22,7 @@ local E: { [string]: Enemy } = {}
 E.noye = {
 	name = { "Noyé", "Drowned" }, region = "lin", lore = { "La marée l'a rendu. Elle a gardé le reste.", "The tide gave him back. It kept the rest." },
 	rig = "biped", scale = 1, weapon = "crochet", cls = "sword", look = { head = "hood", cloth = rgb(74, 92, 92), metal = rgb(92, 98, 92), trim = rgb(110, 92, 70), mm = M.CorrodedMetal, glow = P.teal, pauldron = false, bulk = 0.9 },
-	hp = 190, dmg = 46, stance = 26, speed = 6, run = 11, r = 1.6, h = 6, reach = 6.6, aggro = 46, echo = 38, pause = { 0.9, 1.9 }, strafe = 0.3,
+	hp = 260, dmg = 46, stance = 26, speed = 6, run = 11, r = 1.6, h = 6, reach = 6.6, aggro = 46, echo = 38, pause = { 0.9, 1.9 }, strafe = 0.3,
 	attacks = {
 		{ clip = "sword_l1", wind = 0.62, max = 7.5, w = 3 },
 		{ clip = "sword_l2", wind = 0.56, max = 7.5, w = 2 },
@@ -32,7 +32,7 @@ E.noye = {
 E.guetteur = {
 	name = { "Guetteur", "Sentry" }, region = "lin", lore = { "Il garde une porte dont personne ne se souvient.", "He guards a gate no one remembers." },
 	rig = "biped", scale = 1.08, weapon = "guet", cls = "sword", look = { head = "helm", cloth = rgb(104, 60, 56), metal = P.iron, trim = P.bronze, shield = P.iron, glow = P.coral },
-	hp = 330, dmg = 60, stance = 46, speed = 7, run = 13, r = 1.7, h = 6.4, reach = 7.4, aggro = 52, echo = 74, pause = { 0.8, 1.7 }, strafe = 0.8,
+	hp = 400, dmg = 60, stance = 46, speed = 7, run = 13, r = 1.7, h = 6.4, reach = 7.4, aggro = 52, echo = 74, pause = { 0.8, 1.7 }, strafe = 0.8,
 	attacks = {
 		{ clip = "sword_l1", wind = 0.5, max = 8, w = 3, chain = "sword_l2" },
 		{ clip = "sword_l2", id = "sword_l2", wind = 0.32, max = 9, w = 1 },
@@ -44,7 +44,7 @@ E.guetteur = {
 E.arbaletrier = {
 	name = { "Arbalétrier", "Crossbowman" }, region = "lin", lore = { "Son dernier ordre était d'attendre.", "His last order was to wait." },
 	rig = "biped", scale = 1, weapon = "arbalete", cls = "none", look = { head = "helm", cloth = rgb(86, 78, 62), metal = rgb(88, 84, 80), trim = P.wood, glow = P.coral, pauldron = false },
-	hp = 170, dmg = 44, stance = 22, speed = 6, run = 11, r = 1.6, h = 6, reach = 6, aggro = 84, echo = 62, pause = { 1.4, 2.4 }, strafe = 0.7,
+	hp = 210, dmg = 44, stance = 22, speed = 6, run = 11, r = 1.6, h = 6, reach = 6, aggro = 84, echo = 62, pause = { 1.4, 2.4 }, strafe = 0.7,
 	attacks = {
 		{ clip = "e_shoot", wind = 1.0, at = 0.55, min = 10, max = 80, w = 4, proj = { kind = "bolt", n = 1, spread = 0, speed = 105, dmg = 1, life = 1.2, r = 1.3 } },
 		{ clip = "e_kick", wind = 0.5, max = 6, w = 2 },
@@ -53,20 +53,20 @@ E.arbaletrier = {
 E.loup = {
 	name = { "Chien de grève", "Strand Hound" }, region = "lin", lore = { "Le sel lui a rongé la voix.", "Salt has eaten its voice." },
 	rig = "beast", scale = 0.82, cls = "beast", look = { fur = rgb(104, 104, 112), mane = rgb(70, 74, 90), glow = P.coral },
-	hp = 140, dmg = 42, stance = 18, speed = 11, run = 27, r = 1.8, h = 4, reach = 6, aggro = 66, echo = 46, pause = { 0.5, 1.3 }, strafe = 1,
+	hp = 170, dmg = 42, stance = 18, speed = 11, run = 27, r = 1.8, h = 4, reach = 6, aggro = 66, echo = 46, pause = { 0.5, 1.3 }, strafe = 1,
 	attacks = { { clip = "q_bite", wind = 0.46, max = 9, w = 3 }, { clip = "q_leap", wind = 0.62, min = 9, max = 24, w = 3, cd = 3 } },
 }
 E.cloporte = {
 	name = { "Cloporte d'encre", "Ink Woodlouse" }, region = "encre", lore = { "Il lit les morts en les mangeant.", "It reads the dead by eating them." },
 	rig = "beast", scale = 1.15, cls = "beast", look = { kind = "bug", fur = rgb(52, 44, 78), glow = P.violet },
-	hp = 380, dmg = 72, stance = 40, speed = 8, run = 15, r = 2.4, h = 4, reach = 6.5, aggro = 50, echo = 118, pause = { 0.9, 1.8 }, strafe = 0.4,
+	hp = 520, dmg = 72, stance = 40, speed = 8, run = 15, r = 2.4, h = 4, reach = 6.5, aggro = 50, echo = 118, pause = { 0.9, 1.8 }, strafe = 0.4,
 	attacks = { { clip = "q_bite", wind = 0.56, max = 9, w = 3 }, { clip = "q_ball", wind = 0.95, min = 10, max = 42, w = 3, cd = 5, noparry = true } },
 	resist = { slash = 0.1 },
 }
 E.chantre = {
 	name = { "Chantre noyé", "Sunken Cantor" }, region = "encre", lore = { "Il chante juste. C'est le pire.", "He sings in tune. That is the worst of it." },
 	rig = "biped", scale = 1.05, weapon = "chantre", cls = "staff", look = { head = "mask", cloth = rgb(48, 36, 76), metal = rgb(70, 58, 98), trim = P.bone, glow = P.violet, skirtLen = 1.8, pauldron = false, mm = M.Fabric, cape = rgb(36, 28, 60) },
-	hp = 300, dmg = 70, stance = 26, speed = 6, run = 10, r = 1.6, h = 6.2, reach = 7, aggro = 78, echo = 156, pause = { 1.2, 2.2 }, strafe = 0.7,
+	hp = 400, dmg = 70, stance = 26, speed = 6, run = 10, r = 1.6, h = 6.2, reach = 7, aggro = 78, echo = 156, pause = { 1.2, 2.2 }, strafe = 0.7,
 	attacks = {
 		{ clip = "e_cast", wind = 1.05, at = 0.62, min = 8, max = 75, w = 4, proj = { kind = "note", n = 3, spread = 40, speed = 44, dmg = 0.75, life = 2.6, r = 1.5, homing = 1.7 } },
 		{ clip = "e_cast", id = "pool", wind = 1.2, at = 0.62, max = 60, w = 2, cd = 7, noparry = true, aoe = { kind = "ink", n = 3, r = 7, delay = 1.05, spread = 11, dmg = 0.9 } },
@@ -76,7 +76,7 @@ E.chantre = {
 E.lancier = {
 	name = { "Lancier des roseaux", "Reed Lancer" }, region = "encre", lore = { "La vase lui arrive au cou. Il n'a pas bougé.", "The mud is up to his neck. He has not moved." },
 	rig = "biped", scale = 1.1, weapon = "phare", cls = "spear", look = { head = "hood", cloth = rgb(58, 74, 66), metal = rgb(80, 88, 92), trim = P.bronzeDark, glow = P.violet, mm = M.CorrodedMetal },
-	hp = 420, dmg = 82, stance = 44, speed = 7, run = 13, r = 1.7, h = 6.6, reach = 9, aggro = 54, echo = 140, pause = { 0.8, 1.7 }, strafe = 0.7,
+	hp = 580, dmg = 82, stance = 44, speed = 7, run = 13, r = 1.7, h = 6.6, reach = 9, aggro = 54, echo = 140, pause = { 0.8, 1.7 }, strafe = 0.7,
 	attacks = {
 		{ clip = "spear_l1", wind = 0.56, max = 11, w = 3, chain = "spear_l2" },
 		{ clip = "spear_l2", id = "spear_l2", wind = 0.3, max = 12, w = 1 },
@@ -87,7 +87,7 @@ E.lancier = {
 E.cendreux = {
 	name = { "Cendreux", "Cinderling" }, region = "braise", lore = { "Né d'une étincelle mal éteinte.", "Born of a spark badly put out." },
 	rig = "biped", scale = 0.94, weapon = "griffes", cls = "twin", look = { head = "skull", skin = rgb(64, 52, 52), cloth = rgb(46, 36, 38), metal = rgb(58, 46, 46), trim = P.ember, glow = P.ember, mm = M.Basalt, pauldron = false, bulk = 0.86 },
-	hp = 360, dmg = 78, stance = 28, speed = 11, run = 21, r = 1.5, h = 5.6, reach = 6, aggro = 58, echo = 205, pause = { 0.4, 1.1 }, strafe = 1,
+	hp = 520, dmg = 78, stance = 28, speed = 11, run = 21, r = 1.5, h = 5.6, reach = 6, aggro = 58, echo = 205, pause = { 0.4, 1.1 }, strafe = 1,
 	attacks = {
 		{ clip = "twin_l1", wind = 0.36, max = 7, w = 3, chain = "twin_l2" },
 		{ clip = "twin_l2", id = "twin_l2", wind = 0.22, max = 8, w = 1, chain = "twin_l4" },
@@ -98,7 +98,7 @@ E.cendreux = {
 E.braisier = {
 	name = { "Porteur de braise", "Emberbearer" }, region = "braise", heavy = true, lore = { "Il transporte le feu là où personne ne l'a demandé.", "He carries fire where no one asked for it." },
 	rig = "biped", scale = 1.55, weapon = "battant", cls = "hammer", look = { head = "helm", cloth = rgb(56, 42, 40), metal = rgb(54, 48, 52), trim = P.ember, glow = P.ember, core = true, bulk = 1.25, pauldron = 1.3, back = "pipes" },
-	hp = 900, dmg = 128, stance = 90, speed = 6, run = 11, r = 2.6, h = 9.2, reach = 12, aggro = 58, echo = 420, pause = { 1.1, 2 }, strafe = 0.3,
+	hp = 1100, dmg = 128, stance = 90, speed = 6, run = 11, r = 2.6, h = 9.2, reach = 12, aggro = 58, echo = 420, pause = { 1.1, 2 }, strafe = 0.3,
 	attacks = {
 		{ clip = "hammer_l1", wind = 0.85, max = 14, w = 3, chain = "hammer_l2" },
 		{ clip = "hammer_l2", id = "hammer_l2", wind = 0.56, max = 15, w = 1 },
@@ -109,7 +109,7 @@ E.braisier = {
 E.sentinelle = {
 	name = { "Sentinelle givrée", "Rime Sentinel" }, region = "givre", lore = { "Il est mort debout. Le froid a fait le reste.", "He died standing. The cold did the rest." },
 	rig = "biped", scale = 1.24, weapon = "ancre", cls = "great", look = { head = "helm", cloth = rgb(150, 170, 192), metal = rgb(128, 150, 176), trim = P.frost, glow = P.frost, cape = rgb(200, 214, 230), back = "shards" },
-	hp = 760, dmg = 124, stance = 70, speed = 7, run = 13, r = 2, h = 7.4, reach = 10.6, aggro = 56, echo = 380, pause = { 0.8, 1.7 }, strafe = 0.6,
+	hp = 1050, dmg = 124, stance = 70, speed = 7, run = 13, r = 2, h = 7.4, reach = 10.6, aggro = 56, echo = 380, pause = { 0.8, 1.7 }, strafe = 0.6,
 	attacks = {
 		{ clip = "great_l1", wind = 0.68, max = 12, w = 3, chain = "great_l2", status = { kind = "frost", amt = 22 } },
 		{ clip = "great_l2", id = "great_l2", wind = 0.44, max = 13, w = 1, status = { kind = "frost", amt = 22 } },
@@ -120,13 +120,13 @@ E.sentinelle = {
 E.loupblanc = {
 	name = { "Loup des deux hivers", "Twin-Winter Wolf" }, region = "givre", lore = { "Il chasse à deux, mais il est seul.", "It hunts in pairs, though it is alone." },
 	rig = "beast", scale = 1.12, cls = "beast", look = { fur = rgb(206, 218, 232), mane = rgb(160, 184, 212), glow = P.frost, spikes = P.frost },
-	hp = 440, dmg = 96, stance = 34, speed = 12, run = 30, r = 2.2, h = 5, reach = 7.4, aggro = 70, echo = 260, pause = { 0.4, 1.1 }, strafe = 1,
+	hp = 600, dmg = 96, stance = 34, speed = 12, run = 30, r = 2.2, h = 5, reach = 7.4, aggro = 70, echo = 260, pause = { 0.4, 1.1 }, strafe = 1,
 	attacks = { { clip = "q_bite", wind = 0.42, max = 10, w = 3, status = { kind = "frost", amt = 20 } }, { clip = "q_leap", wind = 0.56, min = 9, max = 28, w = 3, cd = 3, status = { kind = "frost", amt = 26 } } },
 }
 E.clochard = {
 	name = { "Chevalier-cloche", "Bell Knight" }, region = "cite", lore = { "Sous la cloche, il n'y a plus de tête. Seulement un écho.", "Under the bell there is no head. Only an echo." },
 	rig = "biped", scale = 1.34, weapon = "ancre", cls = "great", look = { head = "bell", cloth = rgb(36, 46, 62), metal = P.ironDark, trim = P.bronze, glow = P.teal, core = true, cape = rgb(26, 58, 64), bulk = 1.12, pauldron = 1.2 },
-	hp = 1150, dmg = 150, stance = 96, speed = 7, run = 13, r = 2.2, h = 8.6, reach = 11.4, aggro = 56, echo = 620, pause = { 0.7, 1.6 }, strafe = 0.5,
+	hp = 1350, dmg = 150, stance = 96, speed = 7, run = 13, r = 2.2, h = 8.6, reach = 11.4, aggro = 56, echo = 620, pause = { 0.7, 1.6 }, strafe = 0.5,
 	attacks = {
 		{ clip = "great_l1", wind = 0.62, max = 13, w = 3, chain = "great_l2" },
 		{ clip = "great_l2", id = "great_l2", wind = 0.42, max = 14, w = 1, chain = "great_l3" },
@@ -138,7 +138,7 @@ E.clochard = {
 E.sonnette = {
 	name = { "Enfant de chœur", "Choirling" }, region = "cite", lore = { "Il connaît toutes les heures, sauf la sienne.", "He knows every hour but his own." },
 	rig = "biped", scale = 0.92, weapon = "chantre", cls = "staff", look = { head = "bell", cloth = rgb(196, 190, 176), metal = rgb(120, 118, 124), trim = P.bronze, glow = P.teal, skirtLen = 1.9, pauldron = false, bulk = 0.84, mm = M.Fabric },
-	hp = 520, dmg = 110, stance = 30, speed = 8, run = 13, r = 1.5, h = 5.8, reach = 7, aggro = 80, echo = 460, pause = { 1, 2 }, strafe = 0.9,
+	hp = 760, dmg = 110, stance = 30, speed = 8, run = 13, r = 1.5, h = 5.8, reach = 7, aggro = 80, echo = 460, pause = { 1, 2 }, strafe = 0.9,
 	attacks = {
 		{ clip = "e_cast", wind = 0.95, at = 0.62, min = 8, max = 80, w = 4, proj = { kind = "note", n = 4, spread = 60, speed = 52, dmg = 0.62, life = 2.6, r = 1.5, homing = 2.1 } },
 		{ clip = "e_cast", id = "bells", wind = 1.1, at = 0.62, max = 70, w = 2, cd = 6, noparry = true, aoe = { kind = "bell", n = 5, r = 7, delay = 1, spread = 15, dmg = 0.8, gap = 0.14 } },
@@ -197,7 +197,7 @@ E.sepia = {
 E.ignace = {
 	name = { "Ignace, Fondeur Creux", "Ignace, the Hollow Founder" }, region = "braise", heavy = true, lore = { "Il manquait un cœur à la cloche. Il en avait un.", "The bell lacked a heart. He had one." },
 	rig = "biped", scale = 2.5, weapon = "cendrier", cls = "hammer", look = { head = "helm", cloth = rgb(46, 36, 38), metal = rgb(48, 42, 48), trim = P.ember, glow = P.ember, core = true, bulk = 1.3, pauldron = 1.45, back = "pipes", skirtLen = 1.3 },
-	hp = 10500, dmg = 168, stance = 230, speed = 8, run = 15, r = 3.8, h = 15, reach = 21, aggro = 64, echo = 12500, pause = { 0.7, 1.5 }, strafe = 0.3,
+	hp = 9600, dmg = 168, stance = 230, speed = 8, run = 15, r = 3.8, h = 15, reach = 21, aggro = 64, echo = 12500, pause = { 0.7, 1.5 }, strafe = 0.3,
 	attacks = {
 		{ clip = "hammer_l1", wind = 0.95, max = 23, w = 3, chain = "hammer_l2" },
 		{ clip = "hammer_l2", id = "hammer_l2", wind = 0.66, max = 24, w = 1, chain = "hammer_h1" },
@@ -231,7 +231,7 @@ E.halvard = {
 E.morne = {
 	name = { "Morne, Premier Sonneur", "Morne, First Ringer" }, region = "cite", heavy = true, lore = { "Il a tiré la corde treize fois. Il tire encore.", "He pulled the rope thirteen times. He is still pulling." },
 	rig = "biped", scale = 2.05, weapon = "morneglas", cls = "great", look = { head = "bell", cloth = rgb(26, 36, 50), metal = P.bronzeDark, trim = P.bronze, glow = P.teal, core = true, cape = rgb(20, 52, 60), bulk = 1.16, pauldron = 1.35, skirtLen = 1.7 },
-	hp = 17500, dmg = 184, stance = 250, speed = 10, run = 21, r = 3, h = 13, reach = 18.6, aggro = 70, echo = 42000, pause = { 0.35, 1 }, strafe = 0.6,
+	hp = 16000, dmg = 184, stance = 250, speed = 10, run = 21, r = 3, h = 13, reach = 18.6, aggro = 70, echo = 42000, pause = { 0.35, 1 }, strafe = 0.6,
 	attacks = {
 		{ clip = "great_l1", wind = 0.72, max = 21, w = 3, chain = "great_l2" },
 		{ clip = "great_l2", id = "great_l2", wind = 0.5, max = 22, w = 1, chain = "great_l3" },

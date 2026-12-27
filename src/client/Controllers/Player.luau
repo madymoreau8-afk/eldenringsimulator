@@ -954,6 +954,13 @@ function C.update(dt: number)
 	align.CFrame = CFrame.Angles(0, yaw, 0)
 	State.yaw = yaw
 	State.pos = root.CFrame.Position
+	-- filet de sécurité : terrain pas encore diffusé, ou coin de géométrie traversé
+	local under = Height.at(State.pos.X, State.pos.Z)
+	if State.pos.Y < under - 5 then
+		State.pos = V3(State.pos.X, under + 3.5, State.pos.Z)
+		root.CFrame = CFrame.new(State.pos)
+		root.AssemblyLinearVelocity = Vector3.zero
+	end
 	State.speed = speed
 	State.air = airT
 	State.mode = mode

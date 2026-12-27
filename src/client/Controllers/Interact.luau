@@ -104,7 +104,7 @@ function I.init()
 				Fx.light(p + V3(0, 6, 0), P.teal, 50, 5, 1.2)
 				Audio.play("bell")
 				if first then
-					Hud.big(t({ "CARILLON ÉVEILLÉ", "CHIME AWAKENED" }), t(s.name), P.teal, 2.4)
+					Hud.big(t({ "Carillon éveillé", "Chime Awakened" }), t(s.name), P.teal, 2.4)
 				end
 				task.delay(if first then 2.2 else 0.7, function()
 					if State.resting and not State.menu then
@@ -209,7 +209,7 @@ function I.update(dt: number)
 	end
 	near = best
 	State.near = best
-	Hud.prompt(if best and not State.menu and not State.dead and not State.resting then ("[%s]   %s"):format(Input.label("interact"), t(best.text)) else nil)
+	Hud.prompt(if best and not State.menu and not State.dead and not State.resting then ("%s   %s"):format(Input.tag("interact"), t(best.text)) else nil)
 end
 
 return I

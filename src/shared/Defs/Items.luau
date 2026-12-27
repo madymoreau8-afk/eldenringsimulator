@@ -21,7 +21,7 @@ Items.charms = {
 	dent = { name = { "Dent de loup", "Wolf Tooth" }, rarity = 2, mod = { dmg = 0.07 }, desc = { "+7 % de dégâts", "+7% damage" } },
 	diapason = { name = { "Diapason", "Tuning Fork" }, rarity = 2, mod = { res = 0.3 }, desc = { "+30 % de gain de Résonance", "+30% Resonance gain" } },
 	sou = { name = { "Sou du passeur", "Ferryman's Coin" }, rarity = 2, mod = { echo = 0.2 }, desc = { "+20 % d'Échos", "+20% Echoes" } },
-	ecaille = { name = { "Écaille d'encre", "Ink Scale" }, rarity = 2, mod = { armor = 0.09 }, desc = { "−9 % de dégâts subis", "−9% damage taken" } },
+	ecaille = { name = { "Écaille d'encre", "Ink Scale" }, rarity = 2, mod = { armor = 0.09 }, desc = { "-9 % de dégâts subis", "-9% damage taken" } },
 	partition = { name = { "Partition brûlée", "Burnt Score" }, rarity = 2, mod = { chant = 0.18 }, desc = { "+18 % de puissance des Chants", "+18% Chant power" } },
 	epine = { name = { "Épine de givre", "Frost Thorn" }, rarity = 3, mod = { status = 0.3 }, desc = { "+30 % d'accumulation d'altérations", "+30% status buildup" } },
 	marteau = { name = { "Petit marteau", "Small Hammer" }, rarity = 3, mod = { stance = 0.3 }, desc = { "+30 % de dégâts de posture", "+30% stance damage" } },
@@ -38,7 +38,7 @@ Items.armors = {
 		look = { head = "hood", cloth = rgb(44, 58, 78), metal = P.iron, trim = P.bronze, cape = rgb(36, 92, 98), core = true, glow = P.teal, lantern = true },
 	},
 	veilleur = {
-		name = { "Plates du Veilleur", "Watchman's Plate" }, rarity = 2, armor = 0.16, mod = { stam = -0.05 }, desc = { "−16 % de dégâts, un peu moins d'endurance.", "−16% damage, slightly less stamina." },
+		name = { "Plates du Veilleur", "Watchman's Plate" }, rarity = 2, armor = 0.16, mod = { stam = -0.05 }, desc = { "-16 % de dégâts, un peu moins d'endurance.", "-16% damage, slightly less stamina." },
 		look = { head = "helm", cloth = rgb(120, 54, 50), metal = P.steel, trim = P.bronze, cape = rgb(134, 52, 48), plume = P.coral, glow = P.coral, bulk = 1.1, pauldron = 1.2 },
 	},
 	chantre = {
@@ -50,11 +50,11 @@ Items.armors = {
 		look = { head = "hood", cloth = rgb(196, 208, 224), metal = rgb(120, 146, 176), trim = P.frost, cape = rgb(222, 230, 242), core = true, glow = P.frost, back = "shards" },
 	},
 	fondeur = {
-		name = { "Cuirasse du fondeur", "Founder's Cuirass" }, rarity = 3, armor = 0.2, mod = { stance = 0.12, stam = -0.06 }, desc = { "−20 % de dégâts, +12 % posture.", "−20% damage, +12% stance." },
+		name = { "Cuirasse du fondeur", "Founder's Cuirass" }, rarity = 3, armor = 0.2, mod = { stance = 0.12, stam = -0.06 }, desc = { "-20 % de dégâts, +12 % posture.", "-20% damage, +12% stance." },
 		look = { head = "helm", cloth = rgb(50, 40, 40), metal = P.ironDark, trim = P.ember, glow = P.ember, core = true, bulk = 1.22, pauldron = 1.35, back = "pipes" },
 	},
 	sonneur = {
-		name = { "Dépouille du Sonneur", "Ringer's Remains" }, rarity = 5, armor = 0.17, mod = { dmg = 0.06, res = 0.15 }, desc = { "−17 % dégâts subis, +6 % dégâts, +15 % Résonance.", "−17% damage taken, +6% damage, +15% Resonance." },
+		name = { "Dépouille du Sonneur", "Ringer's Remains" }, rarity = 5, armor = 0.17, mod = { dmg = 0.06, res = 0.15 }, desc = { "-17 % dégâts subis, +6 % dégâts, +15 % Résonance.", "-17% damage taken, +6% damage, +15% Resonance." },
 		look = { head = "bell", cloth = rgb(30, 40, 54), metal = P.bronzeDark, trim = P.bronze, cape = rgb(24, 60, 66), glow = P.teal, core = true, bulk = 1.1, pauldron = 1.2 },
 	},
 }

@@ -2,12 +2,12 @@
 -- Carte gravée : le relief est échantillonné, quantifié en teintes et fusionné en bandes horizontales.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
-local Net = require(Shared.Net)
 local Loc = require(Shared.Loc)
 local Height = require(Shared.World.Height)
 local Layout = require(Shared.World.Layout)
 local Config = require(Shared.Config)
 local Kit = require(script.Parent.Kit)
+local Icon = require(script.Parent.Icon)
 local State = require(script.Parent.Parent.Core.State)
 local Audio = require(script.Parent.Parent.Controllers.Audio)
 
@@ -26,7 +26,7 @@ local function compute(): { any }
 		local run: any = nil
 		for i = 0, N - 1 do
 			local x = -R + (i + 0.5) / N * 2 * R
-			local h, road = Height.sample(x, z)
+			local h = Height.sample(x, z)
 			local col: Color3?
 			if h > 0.5 then
 				local b = BASE[Height.region(x, z)]
@@ -35,9 +35,6 @@ local function compute(): { any }
 				local shade = math.floor(math.clamp(dx / 16, -1, 1) * 3 + 0.5) / 3
 				local band = math.floor(h / 22) * 0.045
 				col = b:Lerp(if shade > 0 then c.night else rgb(255, 246, 226), math.abs(shade) * 0.42 + (if shade <= 0 then band * 0.5 else 0))
-				if road > 0.5 then
-					col = rgb(232, 204, 150)
-				end
 			elseif h > -5 then
 				col = rgb(58, 104, 114)
 			end
@@ -71,31 +68,47 @@ function Map.build(parent: Instance, size: number, travel: ((string) -> ())?): (
 	for _, r in tiles :: any do
 		new("Frame", { Position = UDim2.fromScale(r.x * k, r.y * k), Size = UDim2.new(r.w * k, 1, k, 1), BackgroundColor3 = r.c, Parent = f })
 	end
+	-- routes : segments continus entre un nœud sur trois
+	for _, list in Height.pathNodes do
+		local a: any = nil
+		for i, nd: any in list do
+			if a == nil then
+				a = nd
+			elseif i % 3 == 0 or i == #list then
+				local u, v = (nd.x - a.x) / (2 * R) * size, (nd.z - a.z) / (2 * R) * size
+				new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at((a.x + nd.x) / 2, (a.z + nd.z) / 2), Size = UDim2.fromOffset(math.sqrt(u * u + v * v) + 1.5, 2.4), Rotation = math.deg(math.atan2(v, u)), BackgroundColor3 = rgb(236, 208, 152), BackgroundTransparency = 0.12, Parent = f })
+				a = nd
+			end
+		end
+	end
 	local p = State.prof
-	local function icon(x: number, z: number, text: string, col: Color3, sz: number): TextLabel
-		return new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(x, z), Size = UDim2.fromOffset(30, 30), Text = text, TextSize = sz, TextColor3 = col, Font = Enum.Font.GothamBold, ZIndex = 3, Parent = f }, { Kit.ink(2, 0) })
+	local function icon(x: number, z: number, name: string, col: Color3, sz: number): Frame
+		local disc = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(x, z), Size = UDim2.fromOffset(sz, sz), BackgroundColor3 = c.night, BackgroundTransparency = 0.22, ZIndex = 3, Parent = f }, { Kit.corner(sz) })
+		Icon.new(name, sz * 0.74, col, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = disc })
+		return disc
 	end
 	for _, b in Layout.bosses do
-		icon(b.x, b.z, if p.bosses[b.id] then "✕" else "☠", if p.bosses[b.id] then c.dim else c.coral, 22)
+		icon(b.x, b.z, if p.bosses[b.id] then "cross" else "skull", if p.bosses[b.id] then c.dim else c.coral, 30)
 	end
 	for _, tr in Layout.trials do
-		icon(tr.x, tr.z, "⚔", if p.trials[tr.id] then c.teal else c.bronze, 18)
+		icon(tr.x, tr.z, "swords", if p.trials[tr.id] then c.teal else c.bronze, 25)
 	end
 	if p.lost then
-		icon(p.lost.x, p.lost.z, "◈", c.coral, 24)
+		icon(p.lost.x, p.lost.z, "echo", c.coral, 27)
 	end
 	local tip = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.fromOffset(size, 28), Font = Kit.TITLE, TextSize = 26, ZIndex = 5, Parent = f }, { Kit.ink(2, 0) })
 	for _, s in Layout.shrines do
 		local known = p.shrines[s.id] == true
 		if known then
-			local b: TextButton = new("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(s.x, s.z), Size = UDim2.fromOffset(26, 26), Rotation = 45, BackgroundColor3 = if travel then c.teal else c.bronze, BackgroundTransparency = 0.1, ZIndex = 4, Selectable = travel ~= nil, Parent = f }, { Kit.stroke(c.night, 2, 0) })
+			local b: TextButton = new("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(s.x, s.z), Size = UDim2.fromOffset(30, 30), BackgroundColor3 = c.night, BackgroundTransparency = 0.1, ZIndex = 4, Selectable = travel ~= nil, Parent = f }, { Kit.corner(20), Kit.stroke(c.teal, 1.5, 0.1) })
+			Icon.new("chime", 21, c.teal, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = b })
 			local function show()
 				tip.Text = t(s.name)
-				Kit.tween(b, 0.15, { Size = UDim2.fromOffset(34, 34) })
+				Kit.tween(b, 0.15, { Size = UDim2.fromOffset(38, 38) })
 				Audio.play("ui")
 			end
 			local function hide()
-				Kit.tween(b, 0.15, { Size = UDim2.fromOffset(26, 26) })
+				Kit.tween(b, 0.15, { Size = UDim2.fromOffset(30, 30) })
 			end
 			b.MouseEnter:Connect(show)
 			b.SelectionGained:Connect(show)
@@ -107,13 +120,12 @@ function Map.build(parent: Instance, size: number, travel: ((string) -> ())?): (
 				end)
 			end
 		else
-			icon(s.x, s.z, "◇", c.dim, 16)
+			icon(s.x, s.z, "chime", c.dim, 22)
 		end
 	end
-	local meA = icon(0, 0, "▲", rgb(255, 255, 255), 24)
+	local meA = icon(0, 0, "me", rgb(255, 255, 255), 27)
 	meA.ZIndex = 6
-	local _ = Net
-	return function()
+		return function()
 		meA.Position = at(State.pos.X, State.pos.Z)
 		meA.Rotation = -math.deg(State.yaw)
 	end

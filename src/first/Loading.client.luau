@@ -64,7 +64,7 @@ local cr = Instance.new("UICorner")
 cr.CornerRadius = UDim.new(1, 0)
 cr.Parent = ball
 
-text({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0.15, 0), Font = Enum.Font.GrenzeGotisch, Text = "GLASMORNE", TextScaled = true, TextColor3 = rgb(240, 232, 214) })
+text({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0.15, 0), Font = Enum.Font.GrenzeGotisch, Text = "Glasmorne", TextScaled = true, TextColor3 = rgb(240, 232, 214) })
 text({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(1, 0, 0.032, 0), Font = Enum.Font.JosefinSans, Text = if fr then "La cloche a sonné une fois de trop" else "The bell has tolled once too often", TextScaled = true, TextColor3 = rgb(170, 164, 172) })
 local track = frame(bg, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(0.3, 0, 0, 3), BackgroundColor3 = rgb(60, 60, 82) })
 local fill = frame(track, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = TEAL })

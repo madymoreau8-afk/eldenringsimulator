@@ -15,6 +15,7 @@ local Layout = require(Shared.World.Layout)
 local Formula = require(Shared.Combat.Formula)
 local Clock = require(Shared.Clock)
 local Kit = require(script.Parent.Kit)
+local Icon = require(script.Parent.Icon)
 local State = require(script.Parent.Parent.Core.State)
 local Controllers = script.Parent.Parent.Controllers
 local Input = require(Controllers.Input)
@@ -27,7 +28,7 @@ H.onTrial = nil :: any
 local new, c, t = Kit.new, Kit.c, Loc.t
 local rgb = Color3.fromRGB
 local UD = UDim2.fromOffset
-local gui: ScreenGui, over: ScreenGui
+local gui: ScreenGui, over: ScreenGui, top: ScreenGui
 local ui: any = {}
 local shown = { hp = 1, lagHp = 1, fp = 1, st = 1, echo = 0, res = 0, boss = 1, bossLag = 1 }
 local combo, comboT = 0, 0
@@ -42,7 +43,7 @@ end
 
 local function slot(parent: Instance, x: number, w: number): any
 	local f = new("Frame", { Position = UD(x, 78), Size = UD(w, 44), BackgroundColor3 = c.night, BackgroundTransparency = 0.35, Parent = parent }, { Kit.corner(6), Kit.stroke(c.line, 1, 0.4) })
-	local icon = new("TextLabel", { Position = UD(6, 2), Size = UD(34, 40), TextSize = 24, TextColor3 = c.teal, Parent = f })
+	local icon = Icon.new("flask", 28, c.coral, { Position = UD(8, 8), Parent = f })
 	local txt = new("TextLabel", { Position = UD(42, 0), Size = UDim2.new(1, -46, 0.56, 0), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
 	local key = new("TextLabel", { Position = UDim2.new(0, 42, 0.52, 0), Size = UDim2.new(1, -46, 0.42, 0), TextSize = 12, TextColor3 = c.dim, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
 	return { f = f, icon = icon, txt = txt, key = key }
@@ -60,10 +61,11 @@ end
 function H.init()
 	gui = Kit.screen("Hud", 5)
 	over = Kit.screen("Overlay", 4)
+	top = Kit.screen("Toast", 30)
 	ui.gui = gui
 
 	-- Vitalité
-	local v = Kit.anchor(gui, 0, 1, 460, 150, 26, -20)
+	local v = Kit.anchor(gui, 0, 1, 480, 150, 26, -20)
 	ui.vit = v
 	ui.hp = bar(v, 6, 17, rgb(236, 92, 88), rgb(166, 36, 52))
 	ui.fp = bar(v, 28, 12, rgb(112, 178, 255), rgb(46, 92, 196))
@@ -78,10 +80,8 @@ function H.init()
 	ui.resHint = new("TextLabel", { Position = UD(-10, 60), Size = UD(84, 16), TextSize = 13, TextColor3 = c.teal, Parent = v }, { Kit.ink() })
 
 	ui.flask = slot(v, 74, 84)
-	ui.skill = slot(v, 164, 132)
-	ui.chant = slot(v, 302, 132)
-	ui.flask.icon.Text = "♥"
-	ui.flask.icon.TextColor3 = c.coral
+	ui.skill = slot(v, 164, 146)
+	ui.chant = slot(v, 316, 152)
 	ui.flask.txt.TextSize = 22
 	ui.flask.txt.Font = Kit.TITLE
 	ui.build = new("Frame", { Position = UD(74, -20), Size = UD(300, 20), BackgroundTransparency = 1, Parent = v }, { Kit.list(4, true) })
@@ -95,7 +95,7 @@ function H.init()
 	local e = Kit.anchor(gui, 1, 1, 260, 60, -26, -22)
 	new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = c.night, BackgroundTransparency = 0.35, Parent = e }, { Kit.fade(0, 0, 1, 0.6, 0.25, 1, 0) })
 	ui.echo = new("TextLabel", { Position = UD(0, 4), Size = UDim2.new(1, -52, 1, -8), Font = Kit.TITLE, TextSize = 38, TextXAlignment = Enum.TextXAlignment.Right, Text = "0", Parent = e }, { Kit.ink() })
-	new("TextLabel", { Position = UDim2.new(1, -46, 0, 0), Size = UD(40, 60), Text = "◈", TextSize = 30, TextColor3 = c.teal, Parent = e }, { Kit.ink() })
+	Icon.new("echo", 32, c.teal, { Position = UDim2.new(1, -42, 0, 13), Parent = e })
 	ui.gain = new("TextLabel", { Position = UD(0, -26), Size = UDim2.new(1, -52, 0, 26), Font = Kit.TITLE, TextSize = 24, TextColor3 = c.teal, TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = 1, Parent = e }, { Kit.ink(1.5, 1) })
 
 	-- Boussole
@@ -112,17 +112,20 @@ function H.init()
 		local txt = if d == "O" and Loc.lang == 2 then "W" else d
 		table.insert(ui.marks, { l = mark(txt, if d == "·" then 20 else 26, c.text), a = -(i - 1) * math.pi / 4 })
 	end
-	ui.questMark = mark("◆", 20, c.teal)
-	ui.lostMark = mark("◈", 20, c.coral)
+	local function pin(name: string, col: Color3): Frame
+		return Icon.new(name, 24, col, { AnchorPoint = Vector2.new(0.5, 0.5), Parent = cp })
+	end
+	ui.questMark = pin("chime", c.teal)
+	ui.lostMark = pin("echo", c.coral)
 
 	-- Quête
 	local q = Kit.anchor(gui, 1, 0, 340, 90, -26, 62)
 	ui.quest = new("TextLabel", { Size = UD(340, 24), TextSize = 18, TextXAlignment = Enum.TextXAlignment.Right, TextWrapped = false, Parent = q }, { Kit.ink() })
-	ui.bounty = new("TextLabel", { Position = UD(0, 26), Size = UD(340, 20), TextSize = 15, TextColor3 = c.dim, TextXAlignment = Enum.TextXAlignment.Right, Parent = q }, { Kit.ink() })
+	ui.bounty = new("TextLabel", { Position = UD(0, 26), Size = UD(340, 20), TextSize = 16, TextColor3 = rgb(206, 200, 192), TextXAlignment = Enum.TextXAlignment.Right, Parent = q }, { Kit.ink(1, 0.4) })
 	ui.event = new("TextLabel", { Position = UD(0, 48), Size = UD(340, 22), TextSize = 17, TextColor3 = c.teal, TextXAlignment = Enum.TextXAlignment.Right, Parent = q }, { Kit.ink() })
 
 	-- Boss
-	local b = Kit.anchor(gui, 0.5, 1, 760, 60, 0, -118)
+	local b = Kit.anchor(gui, 0.5, 0, 680, 60, 0, 60)
 	ui.boss = b
 	b.Visible = false
 	ui.bossName = new("TextLabel", { Size = UDim2.new(1, 0, 0, 34), Font = Kit.TITLE, TextSize = 32, TextXAlignment = Enum.TextXAlignment.Left, Parent = b }, { Kit.ink(2, 0.2) })
@@ -135,18 +138,18 @@ function H.init()
 	-- Centre
 	local m = Kit.anchor(gui, 0.5, 1, 600, 40, 0, -64)
 	ui.prompt = new("TextLabel", { Size = UDim2.fromScale(1, 1), TextSize = 21, TextTransparency = 1, Parent = m }, { Kit.ink(1.6, 1) })
-	local ban = Kit.anchor(gui, 0.5, 0, 900, 160, 0, 120)
+	local ban = Kit.anchor(gui, 0.5, 0, 900, 160, 0, 150)
 	ui.ban = new("TextLabel", { Size = UD(900, 84), Font = Kit.TITLE, TextSize = 74, TextTransparency = 1, Parent = ban }, { Kit.ink(2, 1) })
 	ui.banLine = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 86), Size = UD(0, 1), BackgroundColor3 = c.bronze, Parent = ban })
-	ui.banSub = new("TextLabel", { Position = UD(0, 94), Size = UD(900, 30), TextSize = 21, TextColor3 = c.dim, TextTransparency = 1, Parent = ban }, { Kit.ink(1.5, 1) })
+	ui.banSub = new("TextLabel", { Position = UD(0, 94), Size = UD(900, 30), TextSize = 22, TextColor3 = c.text, TextTransparency = 1, Parent = ban }, { Kit.ink(1.5, 1) })
 	local cb = Kit.anchor(gui, 1, 0.5, 260, 120, -46, 40)
 	ui.combo = new("TextLabel", { Size = UD(260, 74), Font = Kit.TITLE, TextSize = 68, TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = 1, Parent = cb }, { Kit.ink(2, 1) })
 	ui.comboSub = new("TextLabel", { Position = UD(0, 68), Size = UD(260, 24), TextSize = 18, TextColor3 = c.teal, TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = 1, Parent = cb }, { Kit.ink(1.5, 1) })
-	local feed = Kit.anchor(gui, 1, 1, 320, 300, -26, -96)
+	local feed = Kit.anchor(top, 1, 1, 320, 300, -26, -96)
 	ui.feed = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = feed }, {
 		new("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local toast = Kit.anchor(gui, 0.5, 0, 700, 40, 0, 268)
+	local toast = Kit.anchor(top, 0.5, 0, 900, 40, 0, 292)
 	ui.toast = new("TextLabel", { Size = UDim2.fromScale(1, 1), TextSize = 22, TextColor3 = c.bronze, TextTransparency = 1, Parent = toast }, { Kit.ink(1.6, 1) })
 
 	-- Repère de verrouillage
@@ -222,6 +225,8 @@ function H.toast(text: string, col: Color3?)
 	toastT += 1
 	local id = toastT
 	ui.toast.Text = text
+	-- menu ouvert : le message monte au-dessus de la fenêtre
+	ui.toast.Parent.Position = UDim2.new(0.5, 0, 0, if State.menu then 8 else 292)
 	ui.toast.TextColor3 = col or c.bronze
 	Kit.tween(ui.toast, 0.2, { TextTransparency = 0 })
 	Kit.tween(ui.toast.UIStroke, 0.2, { Transparency = 0.3 })
@@ -248,11 +253,12 @@ end
 function H.black(on: boolean, t0: number)
 	Kit.tween(ui.black, t0, { BackgroundTransparency = if on then 0 else 1 }, Enum.EasingStyle.Quad)
 end
+local cinema = false
 function H.cinema(on: boolean)
+	cinema = on
 	for _, f in ui.bars do
 		Kit.tween(f, 0.7, { Size = UDim2.fromScale(1, if on then 0.1 else 0) })
 	end
-	gui.Enabled = not on
 end
 
 local function pulse(list: { Frame }, peak: number, dur: number)
@@ -296,20 +302,26 @@ local function loot(kind: string, id: string, n: number, isNew: boolean)
 end
 
 local ROMAN = { "I", "II", "III" }
+local function keyed(a: string, fp: number): string
+	local l = Input.label(a)
+	return if l == "" then tostring(fp) else l .. "  ·  " .. fp
+end
 function H.refreshSlots()
 	local p = State.prof
 	if not p then
 		return
 	end
 	local sk = Skills[Weapons[p.weapon].skill]
-	ui.skill.icon.Text, ui.skill.txt.Text = sk.icon, t(sk.name)
-	ui.skill.key.Text = Input.label("skill") .. "  ·  " .. sk.fp
+	Icon.set(ui.skill.icon, sk.icon, c.teal)
+	ui.skill.txt.Text = t(sk.name)
+	ui.skill.key.Text = keyed("skill", sk.fp)
 	local ch = Skills[p.chant]
-	ui.chant.icon.Text, ui.chant.txt.Text = ch.icon, t(ch.name)
-	ui.chant.key.Text = Input.label("chant") .. "  ·  " .. ch.fp
+	Icon.set(ui.chant.icon, ch.icon, c.teal)
+	ui.chant.txt.Text = t(ch.name)
+	ui.chant.key.Text = keyed("chant", ch.fp)
 	ui.flask.key.Text = Input.label("drink")
 	local q = Quests.main[p.quest]
-	ui.quest.Text = if q then "◆  " .. t(q.t) .. (if q.n then ("  %d/%d"):format(p.qn, q.n) else "") else ""
+	ui.quest.Text = if q then t(q.t) .. (if q.n then ("  %d/%d"):format(p.qn, q.n) else "") else ""
 	local b = Quests.bounty[p.bounty.i]
 	ui.bounty.Text = if b then ("%s  %d/%d"):format(t(b.t), p.bounty.n, b.n) else ""
 end
@@ -365,7 +377,7 @@ function H.bind()
 		H.toast(t(if kind == "parry" then { "PARADE PARFAITE", "PERFECT PARRY" } else { "ESQUIVE PARFAITE", "PERFECT DODGE" }), c.teal)
 	end)
 	State.on("canexec", function()
-		H.toast(t({ "POSTURE BRISÉE — exécute-le", "STANCE BROKEN — execute" }) .. "  [" .. Input.label("light") .. "]", rgb(255, 226, 130))
+		H.toast(t({ "POSTURE BRISÉE — exécute-le", "STANCE BROKEN — execute" }) .. "  " .. Input.tag("light"), rgb(255, 226, 130))
 	end)
 	State.on("guardbreak", function()
 		H.toast(t({ "GARDE BRISÉE", "GUARD BROKEN" }), c.bad)
@@ -390,7 +402,7 @@ function H.bind()
 		H.toast(t(txt))
 	end)
 	Net.on("tier", function(n: number)
-		H.toast(t({ "RÉSONANCE ", "RESONANCE " }) .. ROMAN[n] .. (if n == 3 then "  —  " .. t({ "le Glas est prêt", "the Toll is ready" }) .. "  [" .. Input.label("toll") .. "]" else ""), c.teal)
+		H.toast(t({ "RÉSONANCE ", "RESONANCE " }) .. ROMAN[n] .. (if n == 3 then "  —  " .. t({ "le Glas est prêt", "the Toll is ready" }) .. "  " .. Input.tag("toll") else ""), c.teal)
 		Audio.play("perfect", nil, 0.8, 0.8 + n * 0.2)
 		pulse(ui.tealV, 0.3, 0.8)
 	end)
@@ -420,12 +432,13 @@ function H.bind()
 	Net.on("quest", function(kind: string, i: number)
 		local q = if kind == "done" then Quests.main[i] else Quests.bounty[i]
 		if q then
-			H.toast("✓  " .. t(q.t), c.teal)
+			H.toast(t(q.t) .. "  —  " .. t({ "accompli", "done" }), c.teal)
 			Audio.play("level", nil, 0.7)
 		end
 	end)
 	State.on("died", function()
-		H.big(t({ "LE GLAS SONNE", "THE BELL TOLLS" }), t({ "Tes Échos t'attendent là où tu es tombé", "Your Echoes wait where you fell" }), rgb(196, 58, 62), 4)
+		comboT = -9
+		H.big(t({ "Le Glas sonne", "The Bell Tolls" }), t({ "Tes Échos t'attendent là où tu es tombé", "Your Echoes wait where you fell" }), rgb(196, 58, 62), 4)
 		task.delay(3.9, function()
 			H.black(true, 0.9)
 		end)
@@ -435,7 +448,7 @@ function H.bind()
 	end)
 	Net.on("bossdown", function(_, first: boolean)
 		task.delay(1.2, function()
-			H.big(t({ "SILENCE RENDU", "SILENCE RESTORED" }), t(if first then { "Une voix de moins", "One voice fewer" } else { "Encore une fois", "Once again" }), rgb(236, 206, 140), 4.2)
+			H.big(t({ "Silence rendu", "Silence Restored" }), t(if first then { "Une voix de moins", "One voice fewer" } else { "Encore une fois", "Once again" }), rgb(236, 206, 140), 4.2)
 			Audio.play("toll")
 			Audio.play("level")
 		end)
@@ -448,7 +461,7 @@ function H.bind()
 			H.toast(t({ "Vague ", "Wave " }) .. a .. " / " .. b, c.coral)
 			Audio.play("bell")
 		elseif kind == "win" then
-			H.big(t({ "ÉPREUVE VAINCUE", "TRIAL OVERCOME" }), ("%.1f s   ·   %s %.1f s"):format(a, t({ "record", "best" }), b), c.coral, 3)
+			H.big(t({ "Épreuve vaincue", "Trial Overcome" }), ("%.1f s   ·   %s %.1f s"):format(a, t({ "record", "best" }), b), c.coral, 3)
 			Audio.play("level")
 		else
 			H.toast(t({ "Épreuve abandonnée", "Trial abandoned" }), c.dim)
@@ -461,7 +474,7 @@ function H.bind()
 		pulse(ui.tealV, 0.2, 1)
 	end)
 	Net.on("cycle", function(n: number)
-		H.big(t({ "CYCLE ", "CYCLE " }) .. n + 1, t({ "La cloche recommence. Eux aussi.", "The bell begins again. So do they." }), c.teal, 4)
+		H.big(t({ "Cycle ", "Cycle " }) .. n + 1, t({ "La cloche recommence. Eux aussi.", "The bell begins again. So do they." }), c.teal, 4)
 		Audio.play("toll")
 	end)
 	State.on("region", function(id: string)
@@ -512,11 +525,13 @@ end
 local function wrap(a: number): number
 	return (a + math.pi) % (2 * math.pi) - math.pi
 end
-local function place(l: TextLabel, rel: number)
+local function place(l: GuiObject, rel: number)
 	local a = wrap(rel)
 	l.Visible = math.abs(a) < 1.05
 	l.Position = UDim2.fromScale(0.5 - a * 0.46, 0.45)
-	l.TextTransparency = math.clamp((math.abs(a) - 0.6) / 0.45, 0, 1)
+	if l:IsA("TextLabel") then
+		l.TextTransparency = math.clamp((math.abs(a) - 0.6) / 0.45, 0, 1)
+	end
 end
 
 local slowT = 0
@@ -525,6 +540,7 @@ function H.update(dt: number, cam: Camera)
 	if not p then
 		return
 	end
+	gui.Enabled = not cinema and State.menu == nil
 	local k = 1 - math.exp(-dt * 14)
 	local kl = 1 - math.exp(-dt * 3)
 	-- longueur des barres proportionnelle aux statistiques
@@ -553,7 +569,7 @@ function H.update(dt: number, cam: Camera)
 	ui.resTxt.Text = if tier > 0 then ROMAN[math.min(3, tier)] else "·"
 	local glow = if tier >= 3 then 0.5 + 0.5 * math.sin(os.clock() * 6) else 0
 	ui.resRing.UIStroke.Color = c.line:Lerp(c.teal, math.max(glow, tier * 0.25))
-	ui.resHint.Text = if tier >= 3 then "[" .. Input.label("toll") .. "]" else ""
+	ui.resHint.Text = if tier >= 3 then Input.tag("toll") else ""
 	ui.flask.txt.Text = tostring(v.flasks)
 	for id, b in ui.bld do
 		local x = (v.build and v.build[id]) or 0
@@ -582,6 +598,13 @@ function H.update(dt: number, cam: Camera)
 		place(ui.lostMark, math.atan2(-(lost.x - State.pos.X), -(lost.z - State.pos.Z)) - Camera.yaw)
 	else
 		ui.lostMark.Visible = false
+	end
+	-- une lettre cachée par un repère s'efface
+	for _, m in ui.marks do
+		local x = m.l.Position.X.Scale
+		if (ui.questMark.Visible and math.abs(x - ui.questMark.Position.X.Scale) < 0.05) or (ui.lostMark.Visible and math.abs(x - ui.lostMark.Position.X.Scale) < 0.05) then
+			m.l.Visible = false
+		end
 	end
 	-- combo
 	if combo > 0 and os.clock() - comboT > 3 then
@@ -627,7 +650,7 @@ function H.update(dt: number, cam: Camera)
 	if slowT > 0.5 then
 		slowT = 0
 		local on, left = Clock.thirteenth()
-		ui.event.Text = if on then ("☾ %s  %d s  —  %s"):format(t({ "Treizième Heure", "Thirteenth Hour" }), left, t({ "butin ×2", "loot ×2" })) else ""
+		ui.event.Text = if on then ("%s  %d s  —  %s"):format(t({ "Treizième Heure", "Thirteenth Hour" }), left, t({ "butin ×2", "loot ×2" })) else ""
 	end
 end
 

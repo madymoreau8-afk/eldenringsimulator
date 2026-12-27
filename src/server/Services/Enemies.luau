@@ -100,7 +100,7 @@ function Enemies.interest(s: Session)
 	end
 end
 
-local REC, MAX = 17, 50
+local REC, MAX = 17, 45 -- 45 × 17 = 765 octets : sous la limite des RemoteEvent non fiables
 local STATE = { idle = 0, chase = 1, attack = 2, broken = 3, dead = 4, home = 5 }
 function Enemies.snapshot(s: Session)
 	local p = Sessions.pos(s)

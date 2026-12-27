@@ -47,7 +47,11 @@ local function join(plr: Player)
 			return
 		end
 	end
-	Sessions.buildCharacter(s, Sessions.shrineCF(data.last))
+	local at = Sessions.shrineCF(data.last)
+	Sessions.buildCharacter(s, at)
+	pcall(function()
+		plr:RequestStreamAroundAsync(at.Position, 6)
+	end)
 	Net.to(plr, "load", 1)
 end
 
@@ -56,6 +60,10 @@ local function welcome(s: Session)
 		return
 	end
 	s.ready = true
+	if s.root then
+		s.root.Anchored = false
+		s.root:SetNetworkOwner(s.plr)
+	end
 	s.safeUntil = os.clock() + 4
 	Net.to(s.plr, "init", s.data, s.canSave)
 	Sessions.vitals(s)
@@ -66,11 +74,6 @@ local function welcome(s: Session)
 	end
 	Sessions.broadcastLook(s)
 	Enemies.interest(s)
-	for _, e in Enemies.list do
-		if e.boss and e.state ~= "idle" and not e.dead then
-			Net.to(s.plr, "bossstart", e.boss, e.id)
-		end
-	end
 	for _, e in Enemies.list do
 		if e.boss and e.state ~= "idle" and not e.dead then
 			Net.to(s.plr, "bossstart", e.boss, e.id)

@@ -1,6 +1,7 @@
 --!strict
 -- Clavier/souris, manette et tactile réduits aux mêmes intentions.
 local UserInputService = game:GetService("UserInputService")
+local Loc = require(game:GetService("ReplicatedStorage").Shared.Loc)
 local State = require(script.Parent.Parent.Core.State)
 
 local Input = {}
@@ -23,14 +24,31 @@ local BIND: { [Enum.KeyCode]: string } = {
 }
 local MOUSE: { [Enum.UserInputType]: string } = { [U.MouseButton1] = "light", [U.MouseButton2] = "guard", [U.MouseButton3] = "lock" }
 
--- Libellés affichés dans les aides contextuelles
-local LABEL = {
-	interact = { "E", "Y" }, light = { "Clic", "R1" }, heavy = { "F", "R2" }, guard = { "Clic D", "L1" }, dodge = { "Espace", "B" }, skill = { "Q", "L2" }, chant = { "C", "▲" },
-	drink = { "R", "X" }, lock = { "Tab", "R3" }, mount = { "G", "▼" }, map = { "M", "Select" }, bag = { "I", "Start" }, toll = { "Z", "L1+R1" }, jump = { "V", "A" }, sprint = { "Maj", "L3" },
+-- Libellés des aides : KeyCode désigne une position physique, on affiche donc la lettre du clavier du joueur (AZERTY compris)
+local LABEL: { [string]: { any } } = {
+	interact = { K.E, "Y" }, light = { { "Clic", "Click" }, "R1" }, heavy = { K.F, "R2" }, guard = { { "Clic droit", "Right click" }, "L1" }, dodge = { { "Espace", "Space" }, "B" },
+	skill = { K.Q, "L2" }, chant = { K.C, "D-Pad +" }, swapChant = { K.X, "D-Pad <" }, drink = { K.R, "X" }, lock = { { "Tab", "Tab" }, "R3" }, mount = { K.G, "D-Pad -" }, map = { K.M, "Select" },
+	bag = { K.I, "Start" }, toll = { K.Z, "L1+R1" }, jump = { K.V, "A" }, sprint = { { "Maj", "Shift" }, "L3" }, swapWeapon = { K.T, "D-Pad >" },
 }
 function Input.label(a: string): string
-	local l = LABEL[a :: any]
-	return if l then l[if State.pad then 2 else 1] else ""
+	local l = LABEL[a]
+	if not l or State.touch then
+		return ""
+	end
+	if State.pad then
+		return l[2]
+	end
+	local k = l[1]
+	if type(k) == "table" then
+		return Loc.t(k)
+	end
+	local s = UserInputService:GetStringForKeyCode(k)
+	return if s ~= "" then s:upper() else k.Name
+end
+-- « [E] », ou rien sur tactile où le bouton parle de lui-même
+function Input.tag(a: string): string
+	local l = Input.label(a)
+	return if l == "" then "" else "[" .. l .. "]"
 end
 
 function Input.press(a: string)

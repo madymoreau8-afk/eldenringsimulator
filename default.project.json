@@ -87,7 +87,9 @@
         "GeographicLatitude": 38,
         "EnvironmentDiffuseScale": 0.7,
         "EnvironmentSpecularScale": 0.7,
-        "GlobalShadows": true
+        "GlobalShadows": true,
+        "Technology": "Future",
+        "ShadowSoftness": 0.25
       }
     },
     "SoundService": {
