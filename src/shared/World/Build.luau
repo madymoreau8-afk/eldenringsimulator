@@ -54,6 +54,24 @@ local function model(parent: Instance, name: string): Model
 	m.Parent = parent
 	return m
 end
+-- Enveloppe des pièces solides ; le client les remplace par un maillage three.js (Controllers/Skinner).
+local function skin(parent: Instance, mesh: string, cf: CFrame, scale: Vector3, c1: Color3?, c2: Color3?): Model
+	local m = model(parent, "Skin")
+	pcall(function()
+		(m :: any).ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	end)
+	m:SetAttribute("Mesh", "prop_" .. mesh)
+	m:SetAttribute("At", cf)
+	m:SetAttribute("Size", scale)
+	if c1 then
+		m:SetAttribute("C1", c1)
+	end
+	if c2 then
+		m:SetAttribute("C2", c2)
+	end
+	m:AddTag("Skin")
+	return m
+end
 local function light(p: BasePart, c: Color3, range: number, b: number)
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness, l.Shadows = c, range, b, false
@@ -142,7 +160,7 @@ function Build.shrine(root: Instance, id: string, x: number, z: number)
 		end
 	end
 	part(m, V(0.14, 2, 0.14), o * CF(0, 9.7, 0), P.ironDark, M.Metal, { solid = false })
-	Build.bell(m, o * CF(0, 5.5, 0), 1.75, 3.2, 8, P.bronze, P.teal, nil, false)
+	Build.bell(skin(m, "bell", o * CF(0, 8.8, 0), V(3.3, 3.3, 3.3)), o * CF(0, 5.5, 0), 1.75, 3.2, 8, P.bronze, P.teal, nil, false)
 	local core = part(m, V(0.9, 0.9, 0.9), o * CF(0, 5.3, 0), P.teal, M.Neon, { sh = "Ball", solid = false, name = "Core" })
 	light(core, P.teal, 26, 1.6)
 	m.PrimaryPart = core
@@ -170,6 +188,7 @@ local function arch(parent: Instance, cf: CFrame, w: number, h: number, th: numb
 end
 
 local function column(parent: Instance, cf: CFrame, h: number, r: number, c: Color3, mat: Enum.Material, broken: boolean?)
+	parent = skin(parent, if broken then "pillar_broken" else "pillar", cf, V(r / 1.25, h / (if broken then 6.5 else 10.4), r / 1.25), c)
 	part(parent, V(r * 0.5, r * 2.7, r * 2.7), cf * CF(0, r * 0.25, 0) * A(0, 0, pi / 2), c:Lerp(P.night, 0.15), mat, { sh = "Cyl" })
 	part(parent, V(h, r * 2, r * 2), cf * CF(0, h / 2, 0) * A(0, 0, pi / 2), c, mat, { sh = "Cyl" })
 	if not broken then
@@ -181,6 +200,7 @@ end
 
 local function rock(parent: Instance, x: number, y: number, z: number, s: number, c: Color3, mat: Enum.Material, r: Random)
 	local cf = CF(x, y, z) * A(r:NextNumber(-0.4, 0.4), r:NextNumber(0, 6.28), r:NextNumber(-0.4, 0.4))
+	parent = skin(parent, if mat == M.Basalt then "shard" else "rock", CF(x, y - s * 0.15, z) * A(0, r:NextNumber(0, 6.28), 0), V(s, s, s) * (if mat == M.Basalt then 0.16 else 0.22), c, c:Lerp(P.moss, 0.6))
 	part(parent, V(s * r:NextNumber(0.8, 1.3), s * r:NextNumber(0.7, 1.1), s * r:NextNumber(0.8, 1.3)), cf, c, mat)
 	part(parent, V(s * 0.8, s * 0.7, s * 0.9), cf * CF(s * 0.35, s * 0.1, s * 0.2) * A(0.5, 0.7, 0.4), c:Lerp(P.night, 0.1), mat)
 end
@@ -205,13 +225,17 @@ function Build.tree(parent: Instance, region: string, x: number, y: number, z: n
 	local yaw = r:NextNumber(0, 6.28)
 	local o = V(x, y - 0.6, z)
 	local wind = V(0.7, 0, -0.4)
+	local pal = { rgb(206, 104, 84), rgb(226, 138, 98), rgb(182, 84, 88), rgb(120, 122, 80) }
+	local col = pal[r:NextInteger(1, 4)]
+	local burnt = r:NextNumber() < 0.55
+	parent = skin(parent, if region == "lin" then "tree_landes" elseif region == "encre" then "tree_marais" elseif region == "givre" then "pine" elseif burnt then "basalt" else "tree_burnt",
+		-- les pins de Lin penchent tous dans le sens du vent
+		CF(o) * A(0, if region == "lin" then 0.52 + r:NextNumber(-0.35, 0.35) else yaw, 0), V(k, k, k), col, col:Lerp(P.white, 0.18))
 	if region == "lin" then
 		-- pins couchés par le vent, feuillage corail en nappes
 		local h = 13 * k
 		local a, b, c = o + V(0, h * 0.42, 0) + wind * 0.8 * k, o + V(0, h * 0.78, 0) + wind * 3 * k, o + V(0, h, 0) + wind * 6 * k
 		segs(parent, { o, a, b, c }, 1.25 * k, 0.6 * k, rgb(94, 72, 62), M.Wood)
-		local pal = { rgb(206, 104, 84), rgb(226, 138, 98), rgb(182, 84, 88), rgb(120, 122, 80) }
-		local col = pal[r:NextInteger(1, 4)]
 		blob(parent, c + V(0, 0.8 * k, 0), V(11, 3.2, 9) * k, col, M.LeafyGrass, yaw)
 		blob(parent, b + V(-2.6, 1.4, 1.6) * k, V(8, 2.6, 7) * k, col:Lerp(P.night, 0.12), M.LeafyGrass, yaw + 1)
 		blob(parent, c + V(3.4, 1.9, -1.4) * k, V(7, 2.4, 6) * k, col:Lerp(P.white, 0.12), M.LeafyGrass, yaw + 2)
@@ -229,7 +253,7 @@ function Build.tree(parent: Instance, region: string, x: number, y: number, z: n
 		end
 		blob(parent, c + V(0, 0.6, 0), V(7, 2, 6) * k, rgb(50, 58, 74), M.LeafyGrass, yaw)
 	elseif region == "braise" then
-		if r:NextNumber() < 0.55 then
+		if burnt then
 			-- aiguilles d'obsidienne
 			for i = 0, 2 do
 				local s = (9 - i * 2.4) * k
@@ -628,7 +652,7 @@ function Build.greatBell(root: Instance)
 		(m :: any).ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	end)
 	local top = CF(0, 236, 0) * A(rad(7), 0, rad(-6))
-	Build.bell(m, top, 92, 156, 24, P.bronze:Lerp(P.night, 0.18), P.teal, function(s, row)
+	Build.bell(skin(m, "bell_giant", top * CF(0, 156, 0), V(170, 156, 170)), top, 92, 156, 24, P.bronze:Lerp(P.night, 0.18), P.teal, function(s, row)
 		-- brèche en éclair + éclats manquants
 		local center = 11 + ({ 0, 1, 1, 2, 1, 1 })[row]
 		return math.abs(s - center) <= (if row < 3 then 1 else 0) or (row == 2 and s == 20) or (row == 4 and s == 5) or (row == 3 and s == 2)
@@ -722,6 +746,12 @@ function Build.camps(root: Instance)
 				end
 			end
 			arch(m, at(r:NextNumber(0, 6), c.r * 0.5, -1) * A(0, r:NextNumber(0, 6), 0), 13, 20, 2.2, stone, M.Limestone, if i % 2 == 0 then 1 else nil)
+			local st = at(r:NextNumber(0, 6), c.r * 0.55) * A(0, r:NextNumber(0, 6), 0)
+			part(skin(m, "statue", st, V(1.25, 1.25, 1.25), stone), V(4.6, 10, 4.2), st * CF(0, 5, 0), stone, M.Slate)
+			for k = 0, 4 do
+				local g = at(k * 0.32 + i, c.r * 0.95) * A(0, k * 0.3, rad(k * 5 - 10))
+				part(skin(m, "grave", g, V(1.2, 1.2, 1.2), stone), V(2, 3.6, 0.7), g * CF(0, 1.4, 0), stone, M.Slate)
+			end
 		elseif c.kind == "arch" then
 			for k = 0, 3 do
 				local a = k * 1.6 + 0.3
@@ -774,7 +804,7 @@ function Build.trials(root: Instance)
 			part(m, V(0.9, 8, 0.9), o * CF(s * 3, 4, 0), P.wood, M.Wood)
 		end
 		part(m, V(7.6, 0.9, 1.1), o * CF(0, 8, 0), P.wood, M.Wood)
-		Build.bell(m, o * CF(0, 4.6, 0), 1.7, 2.9, 8, P.coral:Lerp(P.bronze, 0.6), P.coral, nil, false)
+		Build.bell(skin(m, "bell", o * CF(0, 7.6, 0), V(3.1, 3.1, 3.1)), o * CF(0, 4.6, 0), 1.7, 2.9, 8, P.coral:Lerp(P.bronze, 0.6), P.coral, nil, false)
 	end
 end
 

@@ -1,0 +1,1 @@
+{ "name": "glasmorne-assets", "private": true, "type": "module", "scripts": { "build": "node build.mjs" }, "dependencies": { "three": "0.170.0" }, "devDependencies": { "@fontsource/grenze-gotisch": "^6.0.1", "@fontsource/josefin-sans": "^6.0.1" } }

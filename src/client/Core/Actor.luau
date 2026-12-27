@@ -27,7 +27,7 @@ local TWO = { great = true, scythe = true, spear = true, hammer = true, staff = 
 function Actor.new(o: { look: any, beast: boolean?, scale: number?, weapon: string?, stance: string?, name: string?, parent: Instance? }): Actor
 	local skel = if o.beast then Skeleton.beast else Skeleton.biped
 	local scale = o.scale or 1
-	local rig = Rig.new(if o.beast then Models.beast(o.look) else Models.humanoid(o.look), skel, scale, o.name or "Actor")
+	local rig = Rig.new(if o.beast then Models.beast(o.look) else Models.humanoid(o.look), skel, scale, o.name or "Actor", o.look)
 	if o.weapon then
 		Rig.setWeapon(rig, o.weapon)
 	end

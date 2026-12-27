@@ -479,7 +479,7 @@ function C.setMounted(v: boolean)
 	State.mounted = v
 	Net.fire("mount", v)
 	if v then
-		mount = Actor.new({ look = { fur = Color3.fromRGB(92, 116, 132), mane = Color3.fromRGB(196, 236, 236), glow = P.teal, core = true }, beast = true, scale = 1.36, name = "Brume", parent = workspace });
+		mount = Actor.new({ look = { fur = Color3.fromRGB(92, 116, 132), mane = Color3.fromRGB(196, 236, 236), glow = P.teal, core = true, saddle = true }, beast = true, scale = 1.36, name = "Brume", parent = workspace });
 		(mount :: any).yaw = yaw
 		speed = 0
 		Actor.play(actor, "ride", 1)

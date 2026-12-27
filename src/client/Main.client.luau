@@ -26,6 +26,7 @@ local Shots = require(C.Projectiles)
 local Player = require(C.Player)
 local Others = require(C.Others)
 local Ambience = require(C.Ambience)
+local Skinner = require(C.Skinner)
 local Kit = require(script.Parent.UI.Kit)
 local Hud = require(script.Parent.UI.Hud)
 local Menu = require(script.Parent.UI.Menu)
@@ -213,6 +214,7 @@ if me.Character then
 end
 me.CharacterAdded:Connect(attach)
 task.spawn(function()
+	Skinner.init() -- pendant que le serveur bâtit l'île
 	while progress < 1 or not me.Character do
 		task.wait(0.1)
 	end

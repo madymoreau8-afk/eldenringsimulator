@@ -177,7 +177,7 @@ function Kit.preview(parent: Instance, kind: string, id: string, weapon: string?
 		local len = w.tip + 1.6
 		cam.CFrame = CFrame.lookAt(Vector3.new(0, 0, len * 1.75), Vector3.zero)
 	else
-		rig = Rig.new(Models.humanoid(if kind == "look" then (id :: any) else Items.armors[id].look), Skeleton.biped, 1, "View")
+		rig = Rig.new(Models.humanoid(if kind == "look" then (id :: any) else Items.armors[id].look), Skeleton.biped, 1, "View", if kind == "look" then id else Items.armors[id].look)
 		if weapon then
 			Rig.setWeapon(rig, weapon)
 			stance = Weapons[weapon].cls

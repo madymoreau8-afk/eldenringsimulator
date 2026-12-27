@@ -3,6 +3,8 @@
 -- Rig visuel client : pièces ancrées, placées en un seul BulkMoveTo par entité.
 local Skeleton = require(script.Parent.Parent.Anim.Skeleton)
 local Models = require(script.Parent.Models)
+local Mesh = require(script.Parent.Mesh) :: any
+local Skins = require(script.Parent.Skins) :: any
 
 export type Rig = {
 	model: Model,
@@ -85,7 +87,44 @@ local function addPieces(rig: Rig, pieces: { Models.Piece }, weapon: boolean, mi
 	end
 end
 
-function Rig.new(pieces: { Models.Piece }, skel: Skeleton.Skeleton, scale: number, name: string): Rig
+-- Maillages three.js : même contrat que addPieces. Renvoie false si l'un d'eux n'est pas chargé.
+local function addMeshes(rig: Rig, uses: { any }, look: any, weapon: string?): boolean
+	for _, u in uses do
+		if not Mesh.get(u.mesh) then
+			return false
+		end
+	end
+	for _, u in uses do
+		local j = rig.skel.index[u.j]
+		for _, e in if j then Mesh.get(u.mesh) else {} do
+			if e.slot == u.skip then
+				continue
+			end
+			local color, mat, glows = Skins.paint(e.slot, look, weapon)
+			local part = e.part:Clone()
+			local k = Vector3.new(u.sx, u.s, u.s) * rig.scale
+			part.Size = e.size * k
+			part.Color, part.Material = color, mat
+			part.CastShadow = not glows
+			part.Parent = rig.model
+			table.insert(rig.parts, part)
+			table.insert(rig.joint, j)
+			table.insert(rig.offset, CFrame.new(e.center * k))
+			table.insert(rig.cf, CFrame.identity)
+			table.insert(rig.base, color)
+			table.insert(rig.trans, 0)
+			if glows then
+				table.insert(rig.glow, part)
+			end
+			if weapon then
+				table.insert(rig.weaponParts, part)
+			end
+		end
+	end
+	return true
+end
+
+function Rig.new(pieces: { Models.Piece }, skel: Skeleton.Skeleton, scale: number, name: string, look: any?): Rig
 	local model = Instance.new("Model")
 	model.Name = name
 	local rig: Rig = {
@@ -93,7 +132,9 @@ function Rig.new(pieces: { Models.Piece }, skel: Skeleton.Skeleton, scale: numbe
 		joints = table.create(skel.n, CFrame.identity), glow = {}, weaponParts = {}, base = {}, trails = {}, trailAt = {},
 		weapon = nil, alpha = 1, trans = {},
 	}
-	addPieces(rig, pieces, false)
+	if not (look and addMeshes(rig, Skins.plan(look, skel == Skeleton.beast), look)) then
+		addPieces(rig, pieces, false)
+	end
 	return rig
 end
 
@@ -122,7 +163,9 @@ function Rig.setWeapon(rig: Rig, id: string)
 	rig.weapon = w
 	for _, hand in (if w.dual then { "HR", "HL" } else { "HR" }) :: { string } do
 		local start = #rig.parts + 1
-		addPieces(rig, w.pieces, true, hand)
+		if not addMeshes(rig, { { j = hand, mesh = "weapon_" .. id, sx = 1, s = 1 } }, nil, id) then
+			addPieces(rig, w.pieces, true, hand)
+		end
 		local host = rig.parts[start]
 		if host then
 			local inv = rig.offset[start]:Inverse()

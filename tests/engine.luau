@@ -240,7 +240,7 @@ local workspace = game:GetService("Workspace")
 Engine.workspace = workspace
 local RS, SSS = game:GetService("ReplicatedStorage"), game:GetService("ServerScriptService")
 local StarterPlayer = game:GetService("StarterPlayer")
-local paths = {}
+local paths, sources = {}, {}
 local function mirror(dir, parent, name)
 	local has = fs.isFile(dir .. "/init.luau") or fs.isFile(dir .. "/init.server.luau") or fs.isFile(dir .. "/init.client.luau")
 	assert(not has, "init non géré")
@@ -263,6 +263,7 @@ local function mirror(dir, parent, name)
 			m.Name = base
 			m.Parent = f
 			paths[m:GetFullName()] = p
+			sources[p] = fs.readFile(p) -- lu ici : fs suspend, et casserait nos coroutines
 		end
 	end
 	return f
@@ -292,7 +293,7 @@ roblox.implementMethod("RunService", "UnbindFromRenderStep", function(_, name)
 		end
 	end
 end)
-for _, c in { "Part", "WedgePart" } do
+for _, c in { "Part", "WedgePart", "MeshPart" } do
 	roblox.implementProperty(c, "Position", function(self)
 		return self.CFrame.Position
 	end, function(self, v)
@@ -551,6 +552,55 @@ local function strictSeq(lib, kp, name)
 end
 local NumSeq, ColSeq = strictSeq(roblox.NumberSequence, nil, "NumberSequence"), strictSeq(roblox.ColorSequence, nil, "ColorSequence")
 
+-- EditableMesh : vérifie les indices et renvoie de vraies MeshPart
+Engine.meshes, Engine.tris = 0, 0
+Engine.Content = { fromObject = function(o)
+	return { Object = o }
+end }
+roblox.implementMethod("AssetService", "CreateEditableMesh", function()
+	assert(not Engine.noMesh, "Mesh APIs disabled")
+	local em = { v = 0, c = 0, f = 0 }
+	function em:AddVertex(p)
+		assert(p.X == p.X and p.Magnitude < 2048)
+		self.v += 1
+		return self.v
+	end
+	function em:AddColor()
+		self.c += 1
+		return self.c
+	end
+	function em:AddTriangle(a, b, c)
+		assert(a <= self.v and b <= self.v and c <= self.v and a ~= b and b ~= c and a ~= c, "triangle invalide")
+		self.f += 1
+		return self.f
+	end
+	function em:SetFaceColors(f, ids)
+		assert(f <= self.f and #ids == 3)
+		for _, i in ids do
+			assert(i >= 1 and i <= self.c, "couleur invalide")
+		end
+	end
+	return em
+end)
+roblox.implementMethod("AssetService", "CreateMeshPartAsync", function(_, content)
+	Engine.meshes += 1
+	Engine.tris += content.Object.f
+	assert(content.Object.f > 0 and content.Object.f <= 20000)
+	return Instance.new("MeshPart")
+end)
+
+roblox.implementMethod("CollectionService", "GetTagged", function(_, t)
+	local o = {}
+	for _, d in workspace:GetDescendants() do
+		if d:HasTag(t) then
+			table.insert(o, d)
+		end
+	end
+	return o
+end)
+roblox.implementMethod("CollectionService", "GetInstanceAddedSignal", newSignal)
+roblox.implementMethod("CollectionService", "GetInstanceRemovedSignal", newSignal)
+
 -- Environnements isolés serveur / client ------------------------------------
 function Engine.context(name)
 	local cache = {}
@@ -600,8 +650,9 @@ function Engine.context(name)
 			settings = false,
 			require = load,
 			_G = {},
+			Content = Engine.Content,
 		}, { __index = getfenv and _G or _G })
-		local src = fs.readFile(path)
+		local src = sources[path]
 		local fn = luau.load(src, { debugName = path, environment = env })
 		local result = fn()
 		cache[full] = if result == nil then false else result
@@ -677,4 +728,5 @@ function Engine.join(id)
 	return p
 end
 
+Engine.roblox = roblox
 return Engine

@@ -21,7 +21,7 @@ local E: { [string]: Enemy } = {}
 
 E.noye = {
 	name = { "Noyé", "Drowned" }, region = "lin", lore = { "La marée l'a rendu. Elle a gardé le reste.", "The tide gave him back. It kept the rest." },
-	rig = "biped", scale = 1, weapon = "crochet", cls = "sword", look = { head = "hood", cloth = rgb(74, 92, 92), metal = rgb(92, 98, 92), trim = rgb(110, 92, 70), mm = M.CorrodedMetal, glow = P.teal, pauldron = false, bulk = 0.9 },
+	rig = "biped", scale = 1, weapon = "crochet", cls = "sword", look = { helm = "weed", head = "hood", cloth = rgb(74, 92, 92), metal = rgb(92, 98, 92), trim = rgb(110, 92, 70), mm = M.CorrodedMetal, glow = P.teal, pauldron = false, bulk = 0.9 },
 	hp = 260, dmg = 46, stance = 26, speed = 6, run = 11, r = 1.6, h = 6, reach = 6.6, aggro = 46, echo = 38, pause = { 0.9, 1.9 }, strafe = 0.3,
 	attacks = {
 		{ clip = "sword_l1", wind = 0.62, max = 7.5, w = 3 },
@@ -31,7 +31,7 @@ E.noye = {
 }
 E.guetteur = {
 	name = { "Guetteur", "Sentry" }, region = "lin", lore = { "Il garde une porte dont personne ne se souvient.", "He guards a gate no one remembers." },
-	rig = "biped", scale = 1.08, weapon = "guet", cls = "sword", look = { head = "helm", cloth = rgb(104, 60, 56), metal = P.iron, trim = P.bronze, shield = P.iron, glow = P.coral },
+	rig = "biped", scale = 1.08, weapon = "guet", cls = "sword", look = { helm = "eyes", head = "helm", cloth = rgb(104, 60, 56), metal = P.iron, trim = P.bronze, shield = P.iron, glow = P.coral },
 	hp = 400, dmg = 60, stance = 46, speed = 7, run = 13, r = 1.7, h = 6.4, reach = 7.4, aggro = 52, echo = 74, pause = { 0.8, 1.7 }, strafe = 0.8,
 	attacks = {
 		{ clip = "sword_l1", wind = 0.5, max = 8, w = 3, chain = "sword_l2" },
@@ -108,7 +108,7 @@ E.braisier = {
 }
 E.sentinelle = {
 	name = { "Sentinelle givrée", "Rime Sentinel" }, region = "givre", lore = { "Il est mort debout. Le froid a fait le reste.", "He died standing. The cold did the rest." },
-	rig = "biped", scale = 1.24, weapon = "ancre", cls = "great", look = { head = "helm", cloth = rgb(150, 170, 192), metal = rgb(128, 150, 176), trim = P.frost, glow = P.frost, cape = rgb(200, 214, 230), back = "shards" },
+	rig = "biped", scale = 1.24, weapon = "ancre", cls = "great", look = { helm = "antler", head = "helm", cloth = rgb(150, 170, 192), metal = rgb(128, 150, 176), trim = P.frost, glow = P.frost, cape = rgb(200, 214, 230), back = "shards" },
 	hp = 1050, dmg = 124, stance = 70, speed = 7, run = 13, r = 2, h = 7.4, reach = 10.6, aggro = 56, echo = 380, pause = { 0.8, 1.7 }, strafe = 0.6,
 	attacks = {
 		{ clip = "great_l1", wind = 0.68, max = 12, w = 3, chain = "great_l2", status = { kind = "frost", amt = 22 } },
@@ -149,7 +149,7 @@ E.sonnette = {
 -- Boss --------------------------------------------------------------------------------------------
 E.odrane = {
 	name = { "Odrane, Veuve du Phare", "Odrane, Widow of the Light" }, region = "lin", heavy = true, lore = { "Elle a gardé la lampe allumée. La mer a gardé le reste.", "She kept the lamp lit. The sea kept the rest." },
-	rig = "biped", scale = 1.75, weapon = "veuve", cls = "scythe", look = { head = "crown", skin = rgb(214, 204, 198), cloth = rgb(40, 32, 52), metal = rgb(74, 60, 84), trim = P.coral, glow = P.coral, cape = rgb(34, 26, 46), skirtLen = 1.95, lantern = true, core = true },
+	rig = "biped", scale = 1.75, weapon = "veuve", cls = "scythe", look = { helm = "widow", head = "crown", skin = rgb(214, 204, 198), cloth = rgb(40, 32, 52), metal = rgb(74, 60, 84), trim = P.coral, glow = P.coral, cape = rgb(34, 26, 46), skirtLen = 1.95, lantern = true, core = true },
 	hp = 4200, dmg = 88, stance = 150, speed = 9, run = 19, r = 2.6, h = 10.4, reach = 15.4, aggro = 60, echo = 2600, pause = { 0.35, 1 }, strafe = 0.6,
 	attacks = {
 		{ clip = "scythe_l1", wind = 0.7, max = 17, w = 3, chain = "scythe_l2" },
@@ -196,7 +196,7 @@ E.sepia = {
 }
 E.ignace = {
 	name = { "Ignace, Fondeur Creux", "Ignace, the Hollow Founder" }, region = "braise", heavy = true, lore = { "Il manquait un cœur à la cloche. Il en avait un.", "The bell lacked a heart. He had one." },
-	rig = "biped", scale = 2.5, weapon = "cendrier", cls = "hammer", look = { head = "helm", cloth = rgb(46, 36, 38), metal = rgb(48, 42, 48), trim = P.ember, glow = P.ember, core = true, bulk = 1.3, pauldron = 1.45, back = "pipes", skirtLen = 1.3 },
+	rig = "biped", scale = 2.5, weapon = "cendrier", cls = "hammer", look = { helm = "founder", furnace = true, head = "helm", cloth = rgb(46, 36, 38), metal = rgb(48, 42, 48), trim = P.ember, glow = P.ember, core = true, bulk = 1.3, pauldron = 1.45, back = "pipes", skirtLen = 1.3 },
 	hp = 9600, dmg = 168, stance = 230, speed = 8, run = 15, r = 3.8, h = 15, reach = 21, aggro = 64, echo = 12500, pause = { 0.7, 1.5 }, strafe = 0.3,
 	attacks = {
 		{ clip = "hammer_l1", wind = 0.95, max = 23, w = 3, chain = "hammer_l2" },
@@ -212,7 +212,7 @@ E.ignace = {
 }
 E.halvard = {
 	name = { "Halvard aux Deux Hivers", "Halvard of Two Winters" }, region = "givre", heavy = true, lore = { "Il a vécu deux hivers de suite et n'en est pas revenu.", "He lived two winters in a row and never came back." },
-	rig = "biped", scale = 1.62, weapon = "hivers", cls = "twin", look = { head = "helm", cloth = rgb(172, 190, 212), metal = rgb(108, 134, 166), trim = P.frost, glow = P.frost, cape = rgb(218, 228, 242), plume = P.white, core = true, back = "shards" },
+	rig = "biped", scale = 1.62, weapon = "hivers", cls = "twin", look = { helm = "winter", head = "helm", cloth = rgb(172, 190, 212), metal = rgb(108, 134, 166), trim = P.frost, glow = P.frost, cape = rgb(218, 228, 242), plume = P.white, core = true, back = "shards" },
 	hp = 9400, dmg = 134, stance = 180, speed = 12, run = 25, r = 2.4, h = 9.8, reach = 12.6, aggro = 64, echo = 15500, pause = { 0.25, 0.8 }, strafe = 0.9,
 	attacks = {
 		{ clip = "twin_l1", wind = 0.46, max = 14, w = 3, chain = "twin_l2", status = { kind = "frost", amt = 16 } },

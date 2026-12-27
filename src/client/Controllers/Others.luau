@@ -48,7 +48,7 @@ local function build(o: Other)
 	local a = Actor.new({ look = armor.look, weapon = l.weapon, stance = Weapons[l.weapon].cls, name = "Ally" })
 	o.actor = a
 	if l.mounted then
-		o.mount = Actor.new({ look = { fur = Color3.fromRGB(92, 116, 132), mane = Color3.fromRGB(196, 236, 236), glow = P.teal, core = true }, beast = true, scale = 1.36, name = "Brume" })
+		o.mount = Actor.new({ look = { fur = Color3.fromRGB(92, 116, 132), mane = Color3.fromRGB(196, 236, 236), glow = P.teal, core = true, saddle = true }, beast = true, scale = 1.36, name = "Brume" })
 		Actor.play(a, "ride", 1)
 	end
 	if l.dead then
