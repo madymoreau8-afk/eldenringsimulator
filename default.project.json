@@ -1,0 +1,64 @@
+{
+  "name": "Glasmorne",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ReplicatedFirst": {
+      "Boot": { "$path": "src/first" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 40,
+        "CharacterUseJumpPower": false,
+        "CharacterMaxSlopeAngle": 60,
+        "EnableMouseLockOption": false,
+        "LoadCharacterAppearance": false
+      },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": false }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 384,
+        "StreamingTargetRadius": 1536,
+        "StreamingIntegrityMode": "Disabled",
+        "FallenPartsDestroyHeight": -400,
+        "Gravity": 120
+      },
+      "Terrain": {
+        "$properties": {
+          "WaterColor": [0.12, 0.33, 0.38],
+          "WaterReflectance": 0.6,
+          "WaterTransparency": 0.35,
+          "WaterWaveSize": 0.12,
+          "WaterWaveSpeed": 8
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.27, 0.27, 0.36],
+        "OutdoorAmbient": [0.42, 0.42, 0.52],
+        "Brightness": 2.4,
+        "ClockTime": 17.2,
+        "GeographicLatitude": 38,
+        "EnvironmentDiffuseScale": 0.7,
+        "EnvironmentSpecularScale": 0.7,
+        "GlobalShadows": true
+      }
+    },
+    "SoundService": {
+      "$properties": { "RespectFilteringEnabled": true }
+    }
+  }
+}
