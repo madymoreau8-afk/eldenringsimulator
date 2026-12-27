@@ -49,7 +49,7 @@ node tools/trailer/render.mjs /tmp/film && python3 tools/trailer/score.py /tmp/f
 ```
 
 ```bash
-ffmpeg -framerate 24 -i /tmp/film/fr/%05d.jpg -i /tmp/film/score.wav -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 224k -shortest docs/trailer.mp4
+ffmpeg -framerate 24 -i /tmp/film/fr/%05d.jpg -i /tmp/film/score.wav -vf hqdn3d=2:1.5:4:4 -c:v libx264 -crf 22 -maxrate 9M -bufsize 14M -pix_fmt yuv420p -c:a aac -b:a 224k -shortest docs/trailer.mp4
 ```
 
 ## Régler le jeu
